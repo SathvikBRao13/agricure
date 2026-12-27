@@ -1,0 +1,43 @@
+{
+  "$schema": "agri-cure-seed-v1",
+  "description": "Verified-first seed schema. dosage_note must be verified against source before field use when verification_needed=true.",
+  "entities": {
+    "crop": {
+      "fields": [
+        "id",
+        "name",
+        "scientific_name",
+        "parts",
+        "phase"
+      ]
+    },
+    "condition": {
+      "fields": [
+        "id",
+        "crop_id",
+        "name",
+        "type",
+        "pathogen",
+        "affected_parts",
+        "symptoms",
+        "context_likelihood",
+        "recheck_days",
+        "sources",
+        "verification_needed"
+      ]
+    },
+    "treatment": {
+      "fields": [
+        "id",
+        "condition_id",
+        "category",
+        "action",
+        "dosage_note",
+        "safety_note",
+        "waiting_period_days",
+        "source",
+        "verification_needed"
+      ]
+    }
+  }
+}

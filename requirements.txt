@@ -1,0 +1,21 @@
+# Backend API
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.12
+
+# Vision / ML / Knowledge Graph
+torch>=2.2.0
+torchvision>=0.17.0
+ultralytics>=8.2.0
+opencv-python>=4.9.0
+pillow>=10.0.0
+numpy>=1.26.0
+scikit-learn>=1.4.0
+networkx>=3.2.0
+
+# Zero-Shot CLIP & Hybrid Gemini Vision (optional)
+transformers>=4.45.0
+google-genai>=1.0.0
+
+# Dataset downloads (optional, for retraining)
+kagglehub>=0.3.0

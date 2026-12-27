@@ -1,0 +1,18 @@
+[
+  "banana:bract_mosaic",
+  "banana:healthy",
+  "banana:insect_pest",
+  "banana:moko_wilt",
+  "banana:panama_wilt",
+  "banana:sigatoka",
+  "banana:yellow_sigatoka",
+  "black_pepper:pollu_disease",
+  "black_pepper:quick_wilt",
+  "black_pepper:slow_decline",
+  "coconut:bud_root_dropping",
+  "coconut:bud_rot",
+  "coconut:leaf_blight",
+  "coconut:leaf_rot",
+  "coconut:stem_bleeding",
+  "other:non_target_tree"
+]

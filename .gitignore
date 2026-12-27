@@ -1,0 +1,61 @@
+# Python / venv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+google-services.json
+GoogleService-Info.plist
+
+# Backups & temp files
+*.bak
+*.bak.*
+*.tmp
+backend/_tmp_*.py
+_tmp_*.py
+
+# Local runtime DB & user uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+
+# Large raw datasets & binary model weights (reproducible via scripts/docs)
+data/raw/
+weights/*.pt
+weights/*.pth
+weights/*.onnx
+
+# Flutter / Android build outputs
+app/build/
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+app/android/.gradle/
+app/android/local.properties
+app/android/app/debug/
+app/android/app/profile/
+app/android/app/release/
+app/.idea/
+*.iml
+
+# Internal workspace orchestration / audit notes
+YOSH_BRIDGE_*.md
+AGENT_HANDOFF.md
+PROJECT_CONTEXT.md
+PROJECT_STATUS.md
+AGENTS.md
+
+# OS junk
+.DS_Store
+Thumbs.db

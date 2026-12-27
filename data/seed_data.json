@@ -1,0 +1,2387 @@
+{
+  "version": "1.0.0-mvp",
+  "phase": 1,
+  "region": "South India (KA/KL)",
+  "languages": [
+    "en",
+    "kn",
+    "ml"
+  ],
+  "crops": [
+    {
+      "id": "arecanut",
+      "name": "Arecanut",
+      "scientific_name": "Areca catechu",
+      "phase": 1,
+      "parts": [
+        "nut",
+        "bunch",
+        "crown",
+        "spindle",
+        "leaf",
+        "frond",
+        "trunk",
+        "base",
+        "root",
+        "inflorescence"
+      ]
+    },
+    {
+      "id": "coconut",
+      "name": "Coconut",
+      "scientific_name": "Cocos nucifera",
+      "phase": 1,
+      "parts": [
+        "nut",
+        "crown",
+        "spindle",
+        "leaf",
+        "frond",
+        "leaflet",
+        "trunk",
+        "stem",
+        "base",
+        "root"
+      ]
+    },
+    {
+      "id": "black_pepper",
+      "name": "Black Pepper",
+      "scientific_name": "Piper nigrum",
+      "phase": 1,
+      "parts": [
+        "leaf",
+        "vine",
+        "collar",
+        "root",
+        "berry",
+        "spike",
+        "node",
+        "shoot"
+      ]
+    },
+    {
+      "id": "banana",
+      "name": "Banana",
+      "scientific_name": "Musa spp.",
+      "phase": 1,
+      "parts": [
+        "leaf",
+        "pseudostem",
+        "fruit",
+        "bunch",
+        "crown",
+        "root",
+        "rhizome"
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "arecanut:mahali",
+      "crop_id": "arecanut",
+      "name": "Mahali / Koleroga (Fruit Rot)",
+      "type": "fungal",
+      "pathogen": "Phytophthora meadii",
+      "affected_parts": [
+        "nut",
+        "bunch",
+        "crown"
+      ],
+      "symptoms": [
+        "Dark water-soaked nut lesions",
+        "Nut drop",
+        "White mycelial growth in wet monsoon"
+      ],
+      "context_likelihood": {
+        "heavy_monsoon_rain": 2.4,
+        "high_humidity": 1.8,
+        "spreading_nearby": 1.6
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Collect and destroy fallen infected nuts; keep crown clean before monsoon.",
+          "dosage_note": "Sanitation only.",
+          "safety_note": "Wear gloves when handling rotting bunches.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Prophylactic Bordeaux mixture spray on bunches before/during monsoon (protectant).",
+          "dosage_note": "Verify exact dilution (typically 1%) and schedule against local CPCRI advisory before spraying.",
+          "safety_note": "Eye protection, mask, gloves; avoid spraying in high wind.",
+          "waiting_period_days": 15,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Send bunch/fallen nut photos to nearest KVK/CPCRI advisory if nut drop continues."
+    },
+    {
+      "id": "arecanut:yellow_leaf_disease",
+      "crop_id": "arecanut",
+      "name": "Yellow Leaf Disease (YLD)",
+      "type": "phytoplasma",
+      "pathogen": "Phytoplasma (vector-borne)",
+      "affected_parts": [
+        "leaf",
+        "frond",
+        "crown"
+      ],
+      "symptoms": [
+        "Yellowing from leaf tips",
+        "Necrotic patches",
+        "Reduced crown/nut size"
+      ],
+      "context_likelihood": {
+        "gradual_over_months": 2.2,
+        "mature_tree": 1.4,
+        "heavy_monsoon_rain": 0.9
+      },
+      "recheck_days": 30,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "fertilizer",
+          "action": "Balanced NPK + organic manure + micronutrients (Mg/Zn/B) based on soil test.",
+          "dosage_note": "Follow soil-test card & state university Package of Practices; verify exact dose by palm age.",
+          "safety_note": "Apply in moist root basin away from trunk collar.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        },
+        {
+          "id": "t2",
+          "category": "cultural",
+          "action": "Improve drainage; manage waterlogging; remove severely affected palms as advised by local experts.",
+          "dosage_note": "Field practice; follow CPCRI/KVK guidance.",
+          "safety_note": "Standard farm safety.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "No chemical cure for phytoplasma; escalate for soil test and KVK palm inspection."
+    },
+    {
+      "id": "arecanut:bud_rot",
+      "crop_id": "arecanut",
+      "name": "Bud Rot",
+      "type": "fungal",
+      "pathogen": "Phytophthora palmivora",
+      "affected_parts": [
+        "crown",
+        "spindle",
+        "leaf"
+      ],
+      "symptoms": [
+        "Yellowing of central spindle",
+        "Foul smell",
+        "Rotting bud"
+      ],
+      "context_likelihood": {
+        "heavy_monsoon_rain": 2.4,
+        "high_humidity": 1.8,
+        "young_tree": 1.3
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Remove rotted spindle tissue early; improve drainage and crown hygiene.",
+          "dosage_note": "Surgical sanitation by trained person.",
+          "safety_note": "Use clean tools, gloves; climber safety harness if needed.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Apply recommended fungicide/bordeaux paste to affected crown area as per CPCRI advisory.",
+          "dosage_note": "Verify exact product, dilution, and interval with CPCRI/local KVK before application.",
+          "safety_note": "Mask, gloves, eye protection.",
+          "waiting_period_days": 21,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate urgently to KVK/CPCRI if rot progresses downward."
+    },
+    {
+      "id": "arecanut:inflorescence_dieback",
+      "crop_id": "arecanut",
+      "name": "Inflorescence Dieback",
+      "type": "fungal",
+      "pathogen": "Colletotrichum spp.",
+      "affected_parts": [
+        "inflorescence",
+        "bunch"
+      ],
+      "symptoms": [
+        "Yellowing and drying of floral axis from tip backward"
+      ],
+      "context_likelihood": {
+        "high_humidity": 1.6,
+        "heavy_monsoon_rain": 1.5
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Remove affected inflorescences; maintain field sanitation.",
+          "dosage_note": "Sanitation practice.",
+          "safety_note": "Gloves; safe tool handling.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Use fungicide only as per current CPCRI/CIBRC advisory for Colletotrichum on arecanut.",
+          "dosage_note": "Verify exact approved product and dosage with CPCRI/CIBRC/KAU POP before use.",
+          "safety_note": "Follow label PPE and waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI/CIBRC",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "If recurrent, consult KVK for nutrient/stress assessment."
+    },
+    {
+      "id": "arecanut:anabe_foot_rot",
+      "crop_id": "arecanut",
+      "name": "Anabe / Foot Rot",
+      "type": "fungal",
+      "pathogen": "Ganoderma lucidum",
+      "affected_parts": [
+        "base",
+        "trunk",
+        "root"
+      ],
+      "symptoms": [
+        "Reddish-brown oozing near base",
+        "Wilting",
+        "Bracket fungus at base"
+      ],
+      "context_likelihood": {
+        "old_garden": 1.5,
+        "waterlogging": 1.4,
+        "gradual_over_months": 1.8
+      },
+      "recheck_days": 30,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Isolate affected palm area; improve drainage; remove dead stumps/brackets safely.",
+          "dosage_note": "Sanitation/drainage; follow CPCRI advisory.",
+          "safety_note": "Avoid spreading infected soil/root material.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        },
+        {
+          "id": "t2",
+          "category": "organic",
+          "action": "Apply biocontrol (e.g., Trichoderma) in root zone as per local advisory.",
+          "dosage_note": "Verify exact product and dose per CPCRI/KAU recommendation.",
+          "safety_note": "Use gloves; keep soil moist.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI/KAU",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to KVK/CPCRI for on-site confirmation; Ganoderma management is long-term."
+    },
+    {
+      "id": "arecanut:spindle_bug",
+      "crop_id": "arecanut",
+      "name": "Spindle Bug",
+      "type": "pest",
+      "pathogen": "Carvalhoia arecae",
+      "affected_parts": [
+        "spindle",
+        "leaf",
+        "frond"
+      ],
+      "symptoms": [
+        "Linear necrotic streaks",
+        "Shredded young leaves"
+      ],
+      "context_likelihood": {
+        "young_tree": 1.3,
+        "dry_spell_then_rain": 1.2
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Monitor spindle; remove severely damaged spindle leaves; maintain garden hygiene.",
+          "dosage_note": "Monitoring/sanitation.",
+          "safety_note": "Safe climbing practices.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Use insecticide only when threshold observed and per CPCRI/CIBRC label.",
+          "dosage_note": "Verify exact insecticide, dose, and placement with CPCRI/CIBRC before use.",
+          "safety_note": "PPE required; do not contaminate water sources.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI/CIBRC",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "If damage repeats on young palms, consult KVK for IPM plan."
+    },
+    {
+      "id": "arecanut:mite_infestation",
+      "crop_id": "arecanut",
+      "name": "Mite Infestation",
+      "type": "pest",
+      "pathogen": "Raoiella indica / other mites",
+      "affected_parts": [
+        "leaf",
+        "frond"
+      ],
+      "symptoms": [
+        "Yellowish speckles turning bronze/rusty",
+        "Leaf underside colonies"
+      ],
+      "context_likelihood": {
+        "dry_weather": 1.6,
+        "spreading_nearby": 1.4
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "organic",
+          "action": "Encourage natural enemies; use neem-based product if recommended.",
+          "dosage_note": "Verify neem product concentration/dose per label and KAU/CPCRI advisory.",
+          "safety_note": "Avoid spraying during bee activity; use PPE.",
+          "waiting_period_days": 3,
+          "source": "ICAR-CPCRI/KAU",
+          "verification_needed": true
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Use acaricide only on confirmed severe infestation per CIBRC/CPCRI advisory.",
+          "dosage_note": "Verify exact approved acaricide and dosage; follow label strictly.",
+          "safety_note": "Full PPE; observe waiting period.",
+          "waiting_period_days": 0,
+          "source": "CIBRC/ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate if bronzing spreads rapidly across block."
+    },
+    {
+      "id": "arecanut:nutrient_deficiency",
+      "crop_id": "arecanut",
+      "name": "Nitrogen / Potassium Deficiency",
+      "type": "nutrient",
+      "pathogen": "Nutrient deficiency (N/K)",
+      "affected_parts": [
+        "leaf",
+        "frond"
+      ],
+      "symptoms": [
+        "Uniform yellowing (N)",
+        "Marginal scorching (K) on older fronds",
+        "Slow growth"
+      ],
+      "context_likelihood": {
+        "gradual_over_months": 1.8,
+        "heavy_monsoon_rain": 0.7,
+        "spreading_nearby": 0.6
+      },
+      "recheck_days": 30,
+      "sources": [
+        "UAS Dharwad",
+        "KAU",
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "fertilizer",
+          "action": "Apply balanced NPK based on soil test and palm age; add organic manure.",
+          "dosage_note": "Follow UAS Dharwad/KAU package of practices for exact split dose by age.",
+          "safety_note": "Do not over-apply; avoid runoff.",
+          "waiting_period_days": 0,
+          "source": "UAS Dharwad/KAU",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "If no improvement after feeding and irrigation correction, do soil/leaf tissue test."
+    },
+    {
+      "id": "coconut:bud_rot",
+      "crop_id": "coconut",
+      "name": "Bud Rot",
+      "type": "fungal",
+      "pathogen": "Phytophthora palmivora",
+      "affected_parts": [
+        "crown",
+        "spindle",
+        "leaf"
+      ],
+      "symptoms": [
+        "Drooping/yellowing spindle leaf",
+        "Soft foul-smelling rot at bud"
+      ],
+      "context_likelihood": {
+        "heavy_monsoon_rain": 2.5,
+        "young_tree": 1.5,
+        "high_humidity": 1.8
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Remove and safely destroy rotting spindle tissue early to save the palm.",
+          "dosage_note": "Surgical sanitation by trained climber.",
+          "safety_note": "Climber safety harness; clean tools; gloves.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Apply recommended copper-based protectant/paste as advised by CPCRI.",
+          "dosage_note": "Verify exact CPCRI dilution/product before application.",
+          "safety_note": "Gloves, mask, eye protection.",
+          "waiting_period_days": 21,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Urgent KVK escalation if heartwood rot has progressed downward."
+    },
+    {
+      "id": "coconut:root_wilt",
+      "crop_id": "coconut",
+      "name": "Root (Wilt) Disease",
+      "type": "phytoplasma",
+      "pathogen": "Phytoplasma",
+      "affected_parts": [
+        "frond",
+        "leaflet",
+        "leaf"
+      ],
+      "symptoms": [
+        "Flaccidity/ribbing of leaflets",
+        "Yellowing",
+        "Marginal necrosis"
+      ],
+      "context_likelihood": {
+        "gradual_over_months": 2.0,
+        "mature_tree": 1.3
+      },
+      "recheck_days": 30,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "fertilizer",
+          "action": "Apply recommended integrated nutrient management (organic manure + NPK + Mg) as per CPCRI package.",
+          "dosage_note": "Verify exact dose by palm age/soil test with CPCRI/KAU POP.",
+          "safety_note": "Apply in basin; avoid runoff.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        },
+        {
+          "id": "t2",
+          "category": "cultural",
+          "action": "Improve drainage, control leaf rot, remove severely uneconomic palms as advised.",
+          "dosage_note": "Follow CPCRI/KVK field guidance.",
+          "safety_note": "Standard farm safety.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "No quick chemical cure; contact CPCRI/KVK for confirmation and management plan."
+    },
+    {
+      "id": "coconut:stem_bleeding",
+      "crop_id": "coconut",
+      "name": "Stem Bleeding",
+      "type": "fungal",
+      "pathogen": "Thielaviopsis paradoxa",
+      "affected_parts": [
+        "trunk",
+        "stem"
+      ],
+      "symptoms": [
+        "Dark reddish-brown gummy exudation from trunk cracks",
+        "Reduced vigor"
+      ],
+      "context_likelihood": {
+        "wound_or_borer": 1.6,
+        "dry_stress": 1.2
+      },
+      "recheck_days": 21,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Chisel out affected tissue and remove decayed portions; improve drainage.",
+          "dosage_note": "Surgical removal as per CPCRI practice.",
+          "safety_note": "Disinfect tools; avoid trunk injury.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Apply recommended fungicidal paste/dressing on wound as per CPCRI advisory.",
+          "dosage_note": "Verify exact fungicide and concentration with CPCRI/CIBRC.",
+          "safety_note": "Gloves, mask, eye protection.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI/CIBRC",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate if bleeding spreads or palm weakens; inspect for secondary pests."
+    },
+    {
+      "id": "coconut:leaf_blight",
+      "crop_id": "coconut",
+      "name": "Leaf Blight / Grey Leaf Spot",
+      "type": "fungal",
+      "pathogen": "Pestalotiopsis palmarum",
+      "affected_parts": [
+        "leaf",
+        "frond"
+      ],
+      "symptoms": [
+        "Oval greyish-white spots with dark brown margins",
+        "Leaf drying in severe cases"
+      ],
+      "context_likelihood": {
+        "high_humidity": 1.6,
+        "nutrient_stress": 1.4
+      },
+      "recheck_days": 21,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Remove severely affected older fronds; improve nutrition and drainage.",
+          "dosage_note": "Sanitation + nutrient management.",
+          "safety_note": "Safe cutting/climbing.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Spray recommended fungicide only for severe cases per CPCRI advisory.",
+          "dosage_note": "Verify exact product/dose/interval with CPCRI/CIBRC.",
+          "safety_note": "PPE; avoid drift.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI/CIBRC",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "If widespread in young palms, consult KVK for nutrient/toxin check."
+    },
+    {
+      "id": "coconut:rhinoceros_beetle",
+      "crop_id": "coconut",
+      "name": "Rhinoceros Beetle Damage",
+      "type": "pest",
+      "pathogen": "Oryctes rhinoceros",
+      "affected_parts": [
+        "leaf",
+        "frond",
+        "crown"
+      ],
+      "symptoms": [
+        "V-shaped geometric cuts on opened fronds",
+        "Bored unopened spindle"
+      ],
+      "context_likelihood": {
+        "organic_debris_nearby": 2.0,
+        "spreading_nearby": 1.5
+      },
+      "recheck_days": 21,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "organic",
+          "action": "Clean breeding sites (decaying logs/manure pits); use pheromone traps and Metarhizium.",
+          "dosage_note": "Follow trap/biocontrol manufacturer & CPCRI guidelines.",
+          "safety_note": "Standard handling gloves for biocontrol agents.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Inspect nearby palms for red palm weevil secondary entry and alert KVK."
+    },
+    {
+      "id": "coconut:red_palm_weevil",
+      "crop_id": "coconut",
+      "name": "Red Palm Weevil",
+      "type": "pest",
+      "pathogen": "Rhynchophorus ferrugineus",
+      "affected_parts": [
+        "trunk",
+        "crown",
+        "stem"
+      ],
+      "symptoms": [
+        "Oozing holes in trunk",
+        "Chewed fiber",
+        "Wilting/toppling crown"
+      ],
+      "context_likelihood": {
+        "wound_or_borer": 1.8,
+        "spreading_nearby": 1.7
+      },
+      "recheck_days": 7,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Avoid trunk wounds; remove and destroy heavily infested palms to prevent spread.",
+          "dosage_note": "Sanitation/quarantine; follow CPCRI IPM.",
+          "safety_note": "Do not move infested material.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        },
+        {
+          "id": "t2",
+          "category": "organic",
+          "action": "Use pheromone traps for monitoring/mass trapping as per CPCRI guidance.",
+          "dosage_note": "Verify trap density/placement per CPCRI advisory.",
+          "safety_note": "Handle lures per label.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Urgent KVK/CPCRI escalation; early detection critical."
+    },
+    {
+      "id": "coconut:eriophyid_mite",
+      "crop_id": "coconut",
+      "name": "Eriophyid Mite",
+      "type": "pest",
+      "pathogen": "Aceria guerreronis",
+      "affected_parts": [
+        "nut"
+      ],
+      "symptoms": [
+        "Triangular yellow patches near perianth",
+        "Brownish corky scarring on nuts"
+      ],
+      "context_likelihood": {
+        "dry_weather": 1.4,
+        "spreading_nearby": 1.5
+      },
+      "recheck_days": 30,
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "organic",
+          "action": "Apply neem-based spray/azadirachtin and adopt nutrient-water management per CPCRI.",
+          "dosage_note": "Verify exact concentration/schedule with CPCRI/KAU.",
+          "safety_note": "PPE; avoid harvest contamination.",
+          "waiting_period_days": 7,
+          "source": "ICAR-CPCRI/KAU",
+          "verification_needed": true
+        },
+        {
+          "id": "t2",
+          "category": "fertilizer",
+          "action": "Apply recommended nutrients (NPK + boron/Mg as needed) to improve palm tolerance.",
+          "dosage_note": "Follow soil-test/CPCRI recommendation.",
+          "safety_note": "Avoid over-application.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "If nut damage severe, consult KVK for integrated mite management."
+    },
+    {
+      "id": "coconut:nutrient_deficiency",
+      "crop_id": "coconut",
+      "name": "Magnesium / Boron Deficiency",
+      "type": "nutrient",
+      "pathogen": "Nutrient deficiency (Mg/B)",
+      "affected_parts": [
+        "leaf",
+        "frond",
+        "leaflet"
+      ],
+      "symptoms": [
+        "Interveinal yellowing on older fronds (Mg)",
+        "Crinkled/hooked young leaflets (B)"
+      ],
+      "context_likelihood": {
+        "gradual_over_months": 1.8,
+        "sandy_or_leached_soil": 1.4
+      },
+      "recheck_days": 45,
+      "sources": [
+        "ICAR-CPCRI",
+        "TNAU"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "fertilizer",
+          "action": "Apply Mg/B nutrients as per soil/leaf test and CPCRI/TNAU recommendation.",
+          "dosage_note": "Verify exact product and dose (e.g., MgSO4/borax) with local advisory; do not guess.",
+          "safety_note": "Use correct dose; boron excess is toxic.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI/TNAU",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Confirm with soil/leaf test before repeated micronutrient application."
+    },
+    {
+      "id": "black_pepper:quick_wilt",
+      "crop_id": "black_pepper",
+      "name": "Quick Wilt / Foot Rot",
+      "type": "fungal",
+      "pathogen": "Phytophthora capsici",
+      "affected_parts": [
+        "leaf",
+        "vine",
+        "collar",
+        "root"
+      ],
+      "symptoms": [
+        "Water-soaked black lesions",
+        "Rapid yellowing and defoliation",
+        "Collar rot in monsoon"
+      ],
+      "context_likelihood": {
+        "heavy_monsoon_rain": 2.6,
+        "waterlogging": 2.2,
+        "spreading_nearby": 1.9
+      },
+      "recheck_days": 10,
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": false,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Improve drainage, avoid root injury, prune lower runner shoots touching soil.",
+          "dosage_note": "Cultural prevention.",
+          "safety_note": "Disinfect pruning tools between vines.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "organic",
+          "action": "Apply Trichoderma-enriched organic manure around root basin.",
+          "dosage_note": "Verify IISR recommended rate per vine.",
+          "safety_note": "Keep soil moist for biocontrol survival.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Isolate severely wilted vines and send collar/root photos to IISR/KVK."
+    },
+    {
+      "id": "black_pepper:slow_decline",
+      "crop_id": "black_pepper",
+      "name": "Slow Decline",
+      "type": "nematode_fungal_complex",
+      "pathogen": "Nematodes + fungal complex",
+      "affected_parts": [
+        "root",
+        "leaf",
+        "vine"
+      ],
+      "symptoms": [
+        "Gradual yellowing",
+        "Defoliation",
+        "Root galls/necrosis"
+      ],
+      "context_likelihood": {
+        "gradual_over_months": 2.0,
+        "waterlogging": 1.4
+      },
+      "recheck_days": 30,
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Improve drainage; apply organic amendments; avoid stressed planting material.",
+          "dosage_note": "Follow IISR integrated management.",
+          "safety_note": "Use clean planting material.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": true
+        },
+        {
+          "id": "t2",
+          "category": "organic",
+          "action": "Use biocontrol agents (Trichoderma/Pochonia etc.) as recommended by IISR.",
+          "dosage_note": "Verify exact product and dose with IISR/KAU.",
+          "safety_note": "Gloves; follow product label.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Get root/soil sample checked via KVK/IISR for nematode confirmation."
+    },
+    {
+      "id": "black_pepper:pollu_disease",
+      "crop_id": "black_pepper",
+      "name": "Pollu Disease (Anthracnose)",
+      "type": "fungal",
+      "pathogen": "Colletotrichum gloeosporioides",
+      "affected_parts": [
+        "berry",
+        "spike",
+        "leaf"
+      ],
+      "symptoms": [
+        "Hollow blackened berries",
+        "Circular leaf spots with yellow halo"
+      ],
+      "context_likelihood": {
+        "high_humidity": 1.8,
+        "heavy_monsoon_rain": 1.7
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Remove infected spikes/leaves; improve aeration and shade management.",
+          "dosage_note": "Sanitation practice.",
+          "safety_note": "Disinfect tools.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Apply recommended fungicide spray per IISR/CIBRC advisory during vulnerable stage.",
+          "dosage_note": "Verify exact fungicide, dilution, and pre-harvest interval before use.",
+          "safety_note": "PPE; respect waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR/CIBRC",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate if berry loss increases despite sanitation."
+    },
+    {
+      "id": "black_pepper:leaf_spot_blight",
+      "crop_id": "black_pepper",
+      "name": "Leaf Spot / Bacterial Blight",
+      "type": "bacterial_fungal",
+      "pathogen": "Bacterial/fungal leaf spot complex",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "Irregular dark brown/black patches spreading from margins"
+      ],
+      "context_likelihood": {
+        "high_humidity": 1.5,
+        "rain_splash": 1.5
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Remove severely infected leaves; avoid overhead injury; improve airflow.",
+          "dosage_note": "Sanitation.",
+          "safety_note": "Tool hygiene.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "organic",
+          "action": "Use copper-based/biocontrol option only if advised for the confirmed causal agent.",
+          "dosage_note": "Verify exact product and dose with IISR/KAU; confirm bacterial vs fungal first.",
+          "safety_note": "PPE; avoid overuse of copper.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR/KAU",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Send close-up leaf images to KVK to distinguish bacterial vs fungal blight."
+    },
+    {
+      "id": "black_pepper:stunt_disease",
+      "crop_id": "black_pepper",
+      "name": "Stunt Disease (Viral)",
+      "type": "viral",
+      "pathogen": "PYMoV/CMV (viral complex)",
+      "affected_parts": [
+        "leaf",
+        "vine"
+      ],
+      "symptoms": [
+        "Mosaic/mottling",
+        "Narrow deformed leaves",
+        "Stunted internodes"
+      ],
+      "context_likelihood": {
+        "spreading_nearby": 1.6,
+        "vector_presence": 1.8
+      },
+      "recheck_days": 30,
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Use virus-free planting material; rogue severely infected vines; control vectors.",
+          "dosage_note": "No curative chemical for virus; follow IISR IPM.",
+          "safety_note": "Dispose infected material safely.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to KVK/IISR for virus confirmation; replace with healthy planting material."
+    },
+    {
+      "id": "black_pepper:pollu_beetle",
+      "crop_id": "black_pepper",
+      "name": "Pollu Beetle",
+      "type": "pest",
+      "pathogen": "Longitarsus nigripennis",
+      "affected_parts": [
+        "berry",
+        "spike",
+        "shoot"
+      ],
+      "symptoms": [
+        "Feeding holes on berries",
+        "Hollow blackened berries"
+      ],
+      "context_likelihood": {
+        "spreading_nearby": 1.5,
+        "tender_spike_stage": 1.5
+      },
+      "recheck_days": 10,
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Field sanitation and timely monitoring of spikes.",
+          "dosage_note": "Monitoring/IPM.",
+          "safety_note": "Standard field safety.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Apply insecticide only at threshold and per IISR/CIBRC recommendation.",
+          "dosage_note": "Verify exact product, dose, timing, and waiting period.",
+          "safety_note": "PPE; follow label.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR/CIBRC",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Consult KVK if infestation persists at spike stage."
+    },
+    {
+      "id": "black_pepper:mealybug_scale",
+      "crop_id": "black_pepper",
+      "name": "Mealybug / Scale",
+      "type": "pest",
+      "pathogen": "Mealybugs/scale insects",
+      "affected_parts": [
+        "node",
+        "spike",
+        "leaf",
+        "vine"
+      ],
+      "symptoms": [
+        "White cottony clusters",
+        "Sooty mold",
+        "Reduced vigor"
+      ],
+      "context_likelihood": {
+        "dry_weather": 1.3,
+        "ant_activity": 1.4
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "organic",
+          "action": "Prune affected parts; encourage natural enemies; use neem-based spray if advised.",
+          "dosage_note": "Verify dose/product with IISR/KAU advisory.",
+          "safety_note": "PPE; avoid beneficial insect harm.",
+          "waiting_period_days": 3,
+          "source": "ICAR-IISR/KAU",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate for severe infestation; confirm species at KVK."
+    },
+    {
+      "id": "banana:sigatoka",
+      "crop_id": "banana",
+      "name": "Sigatoka Leaf Spot",
+      "type": "fungal",
+      "pathogen": "Pseudocercospora spp.",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "Yellow/brown streaks",
+        "Necrotic spots with yellow halos"
+      ],
+      "context_likelihood": {
+        "high_humidity": 2.0,
+        "heavy_monsoon_rain": 1.9,
+        "spreading_nearby": 1.7
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-NRCB"
+      ],
+      "verification_needed": false,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Prune and safely remove severely infected lower leaves to reduce spore load.",
+          "dosage_note": "Sanitation + improved airflow.",
+          "safety_note": "Disinfect blade between plants.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Rotate recommended fungicide sprays per NRCB schedule when severity rises.",
+          "dosage_note": "Verify exact NRCB/CIBRC approved dosage & rotation.",
+          "safety_note": "Mask, gloves; respect pre-harvest waiting period.",
+          "waiting_period_days": 14,
+          "source": "ICAR-NRCB/CIBRC",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Share leaf-spread timeline with local horticulture officer if spots reach upper 4 leaves."
+    },
+    {
+      "id": "banana:panama_wilt",
+      "crop_id": "banana",
+      "name": "Panama Wilt (Fusarium)",
+      "type": "fungal",
+      "pathogen": "Fusarium oxysporum f. sp. cubense",
+      "affected_parts": [
+        "leaf",
+        "pseudostem"
+      ],
+      "symptoms": [
+        "Bright yellowing of oldest leaves",
+        "Skirt-like collapse",
+        "Internal pseudostem discoloration"
+      ],
+      "context_likelihood": {
+        "gradual_over_months": 1.7,
+        "waterlogging": 1.6,
+        "spreading_nearby": 1.8
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-NRCB"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Do not reuse suckers/tools from infected mats; improve drainage; quarantine infected area.",
+          "dosage_note": "Quarantine & sanitation.",
+          "safety_note": "Sanitize shoes/tools to avoid spreading soil-borne spores.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB",
+          "verification_needed": false
+        }
+      ],
+      "escalation": "Escalate to KVK/NRCB for cultivar resistance advice and soil management."
+    },
+    {
+      "id": "banana:bunchy_top",
+      "crop_id": "banana",
+      "name": "Bunchy Top (BBTV)",
+      "type": "viral",
+      "pathogen": "Banana bunchy top virus (BBTV)",
+      "affected_parts": [
+        "crown",
+        "leaf"
+      ],
+      "symptoms": [
+        "Narrow erect chlorotic leaves bunched at top",
+        "Dark green Morse-code streaks"
+      ],
+      "context_likelihood": {
+        "spreading_nearby": 1.9,
+        "vector_presence": 2.0
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-NRCB"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Uproot and destroy infected plants; use virus-free planting material; control aphid vectors.",
+          "dosage_note": "No cure; eradication/IPM per NRCB.",
+          "safety_note": "Destroy infected mats safely to prevent spread.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Immediate KVK/NRCB reporting in new outbreaks; control aphids in nearby mats."
+    },
+    {
+      "id": "banana:anthracnose",
+      "crop_id": "banana",
+      "name": "Anthracnose",
+      "type": "fungal",
+      "pathogen": "Colletotrichum musae",
+      "affected_parts": [
+        "fruit",
+        "bunch"
+      ],
+      "symptoms": [
+        "Dark sunken lesions on peel",
+        "Salmon-colored spore masses in humid conditions"
+      ],
+      "context_likelihood": {
+        "high_humidity": 1.7,
+        "post_harvest_wet": 1.8
+      },
+      "recheck_days": 7,
+      "sources": [
+        "ICAR-NRCB"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Handle bunches carefully; maintain field hygiene; remove infected debris.",
+          "dosage_note": "Sanitation and careful handling.",
+          "safety_note": "Clean tools/surfaces.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Use post-harvest/pre-harvest treatment only as per NRCB/CIBRC approved practice.",
+          "dosage_note": "Verify exact approved product, dose, and PHI before use.",
+          "safety_note": "Food-safety PPE; observe PHI.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB/CIBRC",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "If severe post-harvest losses, consult KVK for packhouse hygiene protocol."
+    },
+    {
+      "id": "banana:moko_bacterial_wilt",
+      "crop_id": "banana",
+      "name": "Moko / Bacterial Wilt",
+      "type": "bacterial",
+      "pathogen": "Ralstonia solanacearum (Moko) / bacterial wilt complex",
+      "affected_parts": [
+        "leaf",
+        "pseudostem",
+        "fruit"
+      ],
+      "symptoms": [
+        "Wilting of young inner leaves",
+        "Reddish fruit core rot",
+        "Bacterial ooze"
+      ],
+      "context_likelihood": {
+        "spreading_nearby": 1.8,
+        "tool_contamination": 1.7
+      },
+      "recheck_days": 7,
+      "sources": [
+        "ICAR-NRCB"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Quarantine; disinfect tools; remove infected plants as per NRCB biosecurity guidance.",
+          "dosage_note": "No curative spray; containment only.",
+          "safety_note": "Disinfect machetes/shoes; prevent soil movement.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Immediate KVK/NRCB escalation; suspected regulated bacterial disease."
+    },
+    {
+      "id": "banana:pseudostem_weevil",
+      "crop_id": "banana",
+      "name": "Pseudostem Weevil",
+      "type": "pest",
+      "pathogen": "Odoiporus longicollis",
+      "affected_parts": [
+        "pseudostem"
+      ],
+      "symptoms": [
+        "Small bore holes",
+        "Gummy exudate",
+        "Weakened pseudostem"
+      ],
+      "context_likelihood": {
+        "old_crop_residue": 1.6,
+        "spreading_nearby": 1.4
+      },
+      "recheck_days": 14,
+      "sources": [
+        "ICAR-NRCB"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Remove infested crop residues; use clean planting material; install traps as advised.",
+          "dosage_note": "Sanitation/trapping per NRCB IPM.",
+          "safety_note": "Safe handling of traps.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB",
+          "verification_needed": true
+        },
+        {
+          "id": "t2",
+          "category": "chemical",
+          "action": "Use approved insecticide/stem injection only as per NRCB/CIBRC guidance.",
+          "dosage_note": "Verify exact product, method, and dose with NRCB/CIBRC; do not guess.",
+          "safety_note": "PPE; follow label.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB/CIBRC",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate if lodging risk or high infestation in mat."
+    },
+    {
+      "id": "banana:aphids_thrips",
+      "crop_id": "banana",
+      "name": "Aphids / Thrips",
+      "type": "pest",
+      "pathogen": "Aphids/Thrips (incl. BBTV vector aphids)",
+      "affected_parts": [
+        "leaf",
+        "fruit",
+        "crown"
+      ],
+      "symptoms": [
+        "Curled leaves",
+        "Rust-colored fruit scarring",
+        "Honeydew/sooty mold possible"
+      ],
+      "context_likelihood": {
+        "spreading_nearby": 1.5,
+        "dry_weather": 1.2
+      },
+      "recheck_days": 10,
+      "sources": [
+        "ICAR-NRCB"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "cultural",
+          "action": "Monitor regularly; remove heavily infested plant parts; manage BBTV risk.",
+          "dosage_note": "IPM monitoring.",
+          "safety_note": "Standard field hygiene.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB",
+          "verification_needed": false
+        },
+        {
+          "id": "t2",
+          "category": "organic",
+          "action": "Use neem/biocontrol options as per NRCB/KAU recommendation.",
+          "dosage_note": "Verify product and dose.",
+          "safety_note": "PPE; protect pollinators where relevant.",
+          "waiting_period_days": 3,
+          "source": "ICAR-NRCB/KAU",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "If aphids present with BBTV symptoms nearby, escalate immediately."
+    },
+    {
+      "id": "banana:nutrient_deficiency",
+      "crop_id": "banana",
+      "name": "Potassium / Iron Deficiency",
+      "type": "nutrient",
+      "pathogen": "Nutrient deficiency (K/Fe)",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "Orange-yellow marginal scorching on older leaves (K)",
+        "Interveinal chlorosis on young leaves (Fe)"
+      ],
+      "context_likelihood": {
+        "gradual_over_months": 1.8,
+        "poor_drainage": 1.2
+      },
+      "recheck_days": 30,
+      "sources": [
+        "ICAR-NRCB",
+        "KAU"
+      ],
+      "verification_needed": true,
+      "treatments": [
+        {
+          "id": "t1",
+          "category": "fertilizer",
+          "action": "Correct K/Fe based on soil/leaf test; improve drainage and organic matter.",
+          "dosage_note": "Follow NRCB/KAU package of practices for exact dose by cultivar/stage.",
+          "safety_note": "Avoid over-application; split doses.",
+          "waiting_period_days": 0,
+          "source": "ICAR-NRCB/KAU",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "If chlorosis persists, test soil pH/drainage and micronutrients."
+    },
+    {
+      "id": "banana:healthy",
+      "crop_id": "banana",
+      "name": "Healthy / no obvious disease",
+      "type": "healthy",
+      "pathogen": "none",
+      "affected_parts": [
+        "leaf",
+        "pseudostem",
+        "fruit"
+      ],
+      "symptoms": [
+        "no obvious lesion",
+        "normal green tissue"
+      ],
+      "context_likelihood": {},
+      "recheck_days": 14,
+      "treatments": [
+        {
+          "id": "banana_healthy_t1",
+          "category": "cultural",
+          "action": "No chemical treatment needed. Maintain field hygiene, balanced nutrition, and regular scouting.",
+          "dosage_note": "No pesticide/fungicide dosage. Do not apply chemicals to a healthy plant.",
+          "safety_note": "Avoid unnecessary chemical use.",
+          "waiting_period_days": 0,
+          "source": "General IPM guidance",
+          "verification_needed": false
+        }
+      ],
+      "escalation": "If symptoms appear later (spots, yellowing, wilting), rescan and consult local KVK/agronomist.",
+      "sources": [
+        "General IPM guidance"
+      ],
+      "verification_needed": false
+    },
+    {
+      "id": "banana:bract_mosaic",
+      "crop_id": "banana",
+      "name": "Banana Bract Mosaic Virus (BBrMV)",
+      "type": "viral",
+      "pathogen": "virus",
+      "affected_parts": [
+        "leaf",
+        "pseudostem",
+        "bract",
+        "fruit"
+      ],
+      "symptoms": [
+        "mosaic streaks on bract/pseudostem",
+        "reddish spindle streaks",
+        "distorted bunch/bract"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.0,
+        "high_humidity": 1.0,
+        "spreading_nearby": 1.2
+      },
+      "recheck_days": 7,
+      "treatments": [
+        {
+          "id": "banana_bract_mosaic_t1",
+          "category": "cultural",
+          "action": "Isolate/monitor affected plant. Take clear close-up photos and collect local symptom history before any chemical use.",
+          "dosage_note": "No chemical dosage recommended until verified by KVK/agronomist.",
+          "safety_note": "Do not apply unknown pesticides/fungicides. Use PPE if handling diseased material.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        },
+        {
+          "id": "banana_bract_mosaic_t2",
+          "category": "escalation",
+          "action": "Consult local KVK/agriculture officer with images, crop age, and recent weather/irrigation details for confirmed diagnosis and approved treatment.",
+          "dosage_note": "Follow only locally approved, label-verified dosage.",
+          "safety_note": "Follow label PPE and pre-harvest interval; keep children/animals away during spraying.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Suspected viral disease: remove infected plants as advised by KVK, control aphid vectors, and use certified disease-free planting material.",
+      "sources": [
+        "KVK/State agri university (verify locally)"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "banana:insect_pest",
+      "crop_id": "banana",
+      "name": "Banana insect pest damage (unconfirmed)",
+      "type": "pest",
+      "pathogen": "insect pest",
+      "affected_parts": [
+        "leaf",
+        "pseudostem",
+        "fruit"
+      ],
+      "symptoms": [
+        "chewing/feeding damage",
+        "holes or frass",
+        "wilting or distorted growth"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.0,
+        "high_humidity": 1.0,
+        "spreading_nearby": 1.2
+      },
+      "recheck_days": 7,
+      "treatments": [
+        {
+          "id": "banana_insect_pest_t1",
+          "category": "cultural",
+          "action": "Isolate/monitor affected plant. Take clear close-up photos and collect local symptom history before any chemical use.",
+          "dosage_note": "No chemical dosage recommended until verified by KVK/agronomist.",
+          "safety_note": "Do not apply unknown pesticides/fungicides. Use PPE if handling diseased material.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        },
+        {
+          "id": "banana_insect_pest_t2",
+          "category": "escalation",
+          "action": "Consult local KVK/agriculture officer with images, crop age, and recent weather/irrigation details for confirmed diagnosis and approved treatment.",
+          "dosage_note": "Follow only locally approved, label-verified dosage.",
+          "safety_note": "Follow label PPE and pre-harvest interval; keep children/animals away during spraying.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Capture pest photos and consult KVK/entomologist for species-specific IPM before any pesticide.",
+      "sources": [
+        "KVK/State agri university (verify locally)"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "banana:moko_wilt",
+      "crop_id": "banana",
+      "name": "Moko wilt / bacterial wilt (suspected)",
+      "type": "bacterial",
+      "pathogen": "Ralstonia solanacearum (suspected)",
+      "affected_parts": [
+        "pseudostem",
+        "leaf",
+        "fruit"
+      ],
+      "symptoms": [
+        "rapid wilting/yellowing",
+        "internal vascular discoloration",
+        "fruit/internal rot possible"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.1,
+        "high_humidity": 1.1,
+        "spreading_nearby": 1.2
+      },
+      "recheck_days": 7,
+      "treatments": [
+        {
+          "id": "banana_moko_wilt_t1",
+          "category": "cultural",
+          "action": "Isolate/monitor affected plant. Take clear close-up photos and collect local symptom history before any chemical use.",
+          "dosage_note": "No chemical dosage recommended until verified by KVK/agronomist.",
+          "safety_note": "Do not apply unknown pesticides/fungicides. Use PPE if handling diseased material.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        },
+        {
+          "id": "banana_moko_wilt_t2",
+          "category": "escalation",
+          "action": "Consult local KVK/agriculture officer with images, crop age, and recent weather/irrigation details for confirmed diagnosis and approved treatment.",
+          "dosage_note": "Follow only locally approved, label-verified dosage.",
+          "safety_note": "Follow label PPE and pre-harvest interval; keep children/animals away during spraying.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "URGENT: Isolate plant, disinfect tools, avoid moving infected material, and contact KVK/plant pathology officer immediately.",
+      "sources": [
+        "KVK/State agri university (verify locally)"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "banana:yellow_sigatoka",
+      "crop_id": "banana",
+      "name": "Yellow Sigatoka leaf spot (suspected)",
+      "type": "fungal",
+      "pathogen": "Mycosphaerella musicola (suspected)",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "yellow streaks/spots on leaves",
+        "progressive leaf necrosis",
+        "reduced photosynthetic area"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.1,
+        "high_humidity": 1.1,
+        "spreading_nearby": 1.2
+      },
+      "recheck_days": 7,
+      "treatments": [
+        {
+          "id": "banana_yellow_sigatoka_t1",
+          "category": "cultural",
+          "action": "Isolate/monitor affected plant. Take clear close-up photos and collect local symptom history before any chemical use.",
+          "dosage_note": "No chemical dosage recommended until verified by KVK/agronomist.",
+          "safety_note": "Do not apply unknown pesticides/fungicides. Use PPE if handling diseased material.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        },
+        {
+          "id": "banana_yellow_sigatoka_t2",
+          "category": "escalation",
+          "action": "Consult local KVK/agriculture officer with images, crop age, and recent weather/irrigation details for confirmed diagnosis and approved treatment.",
+          "dosage_note": "Follow only locally approved, label-verified dosage.",
+          "safety_note": "Follow label PPE and pre-harvest interval; keep children/animals away during spraying.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Confirm with KVK; use sanitation, leaf removal, and only locally approved fungicide program if verified.",
+      "sources": [
+        "KVK/State agri university (verify locally)"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "coconut:bud_root_dropping",
+      "crop_id": "coconut",
+      "name": "Bud/root dropping / bud rot complex (suspected)",
+      "type": "fungal",
+      "pathogen": "complex (verify)",
+      "affected_parts": [
+        "crown",
+        "bud",
+        "root",
+        "nut"
+      ],
+      "symptoms": [
+        "bud drooping/rotting",
+        "reduced anchorage/root issues",
+        "yellowing/wilting"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.1,
+        "high_humidity": 1.1,
+        "spreading_nearby": 1.2
+      },
+      "recheck_days": 7,
+      "treatments": [
+        {
+          "id": "coconut_bud_root_dropping_t1",
+          "category": "cultural",
+          "action": "Isolate/monitor affected plant. Take clear close-up photos and collect local symptom history before any chemical use.",
+          "dosage_note": "No chemical dosage recommended until verified by KVK/agronomist.",
+          "safety_note": "Do not apply unknown pesticides/fungicides. Use PPE if handling diseased material.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        },
+        {
+          "id": "coconut_bud_root_dropping_t2",
+          "category": "escalation",
+          "action": "Consult local KVK/agriculture officer with images, crop age, and recent weather/irrigation details for confirmed diagnosis and approved treatment.",
+          "dosage_note": "Follow only locally approved, label-verified dosage.",
+          "safety_note": "Follow label PPE and pre-harvest interval; keep children/animals away during spraying.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Urgent KVK/CPCRI guidance needed; avoid unverified trunk injections or drenches.",
+      "sources": [
+        "KVK/State agri university (verify locally)"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "coconut:leaf_rot",
+      "crop_id": "coconut",
+      "name": "Leaf rot (suspected)",
+      "type": "fungal",
+      "pathogen": "fungal complex (verify)",
+      "affected_parts": [
+        "leaf",
+        "spindle"
+      ],
+      "symptoms": [
+        "leaflet rot/blackening",
+        "spindle distortion",
+        "associated with tender leaf damage"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.1,
+        "high_humidity": 1.1,
+        "spreading_nearby": 1.2
+      },
+      "recheck_days": 7,
+      "treatments": [
+        {
+          "id": "coconut_leaf_rot_t1",
+          "category": "cultural",
+          "action": "Isolate/monitor affected plant. Take clear close-up photos and collect local symptom history before any chemical use.",
+          "dosage_note": "No chemical dosage recommended until verified by KVK/agronomist.",
+          "safety_note": "Do not apply unknown pesticides/fungicides. Use PPE if handling diseased material.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        },
+        {
+          "id": "coconut_leaf_rot_t2",
+          "category": "escalation",
+          "action": "Consult local KVK/agriculture officer with images, crop age, and recent weather/irrigation details for confirmed diagnosis and approved treatment.",
+          "dosage_note": "Follow only locally approved, label-verified dosage.",
+          "safety_note": "Follow label PPE and pre-harvest interval; keep children/animals away during spraying.",
+          "waiting_period_days": 0,
+          "source": "KVK/State agri university (verify locally)",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Consult KVK/CPCRI; remove severely affected tissues and follow verified local management.",
+      "sources": [
+        "KVK/State agri university (verify locally)"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "arecanut:bud_borer",
+      "crop_id": "arecanut",
+      "name": "Bud Borer / Spindle Pest",
+      "type": "pest",
+      "pathogen": "pest (verify locally)",
+      "affected_parts": [
+        "crown",
+        "leaf"
+      ],
+      "symptoms": [
+        "chewed/shredded young fronds",
+        "damaged spindle bud"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.2,
+        "high_humidity": 1.2,
+        "spreading_nearby": 1.3
+      },
+      "recheck_days": 14,
+      "treatments": [
+        {
+          "id": "arecanut_bud_borer_t1",
+          "category": "cultural",
+          "action": "Inspect crown/spindle early; remove badly damaged tissue and practice clean sanitation. Consult CPCRI/KVK before any insecticide spray.",
+          "dosage_note": "Verify exact dilution/dosage against official ICAR/CIBRC label before spraying.",
+          "safety_note": "Use PPE (gloves/mask) and follow label pre-harvest waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to KVK/CPCRI if spindle loss spreads across palms.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "arecanut:healthy_foot",
+      "crop_id": "arecanut",
+      "name": "Healthy Arecanut Foot / Base",
+      "type": "healthy",
+      "pathogen": "none",
+      "affected_parts": [
+        "root",
+        "stem"
+      ],
+      "symptoms": [
+        "clean firm base",
+        "no oozing or bracket fungus"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.0,
+        "high_humidity": 1.0,
+        "spreading_nearby": 1.0
+      },
+      "recheck_days": 30,
+      "treatments": [
+        {
+          "id": "arecanut_healthy_foot_t1",
+          "category": "cultural",
+          "action": "No treatment needed. Keep drainage clear and avoid waterlogging around trunk base.",
+          "dosage_note": "No chemical dosage recommended.",
+          "safety_note": "Avoid unnecessary chemical use.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        }
+      ],
+      "escalation": "Rescan if oozing, yellowing, or wilting appears.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false
+    },
+    {
+      "id": "arecanut:healthy_leaf",
+      "crop_id": "arecanut",
+      "name": "Healthy Arecanut Leaf",
+      "type": "healthy",
+      "pathogen": "none",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "uniform green leaflets",
+        "no chlorosis or lesions"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.0,
+        "high_humidity": 1.0,
+        "spreading_nearby": 1.0
+      },
+      "recheck_days": 30,
+      "treatments": [
+        {
+          "id": "arecanut_healthy_leaf_t1",
+          "category": "cultural",
+          "action": "No treatment needed. Maintain balanced soil nutrition and regular scouting.",
+          "dosage_note": "No chemical dosage recommended.",
+          "safety_note": "Avoid unnecessary chemical use.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        }
+      ],
+      "escalation": "Rescan if tip yellowing or necrotic spots appear.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false
+    },
+    {
+      "id": "arecanut:healthy_nut",
+      "crop_id": "arecanut",
+      "name": "Healthy Arecanut Nut",
+      "type": "healthy",
+      "pathogen": "none",
+      "affected_parts": [
+        "nut"
+      ],
+      "symptoms": [
+        "firm green mature nuts",
+        "no water-soaked rot or cracking"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.0,
+        "high_humidity": 1.0,
+        "spreading_nearby": 1.0
+      },
+      "recheck_days": 30,
+      "treatments": [
+        {
+          "id": "arecanut_healthy_nut_t1",
+          "category": "cultural",
+          "action": "No treatment needed. Continue routine monsoon sanitation and harvest hygiene.",
+          "dosage_note": "No chemical dosage recommended.",
+          "safety_note": "Avoid unnecessary chemical use.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        }
+      ],
+      "escalation": "Rescan if dark wet lesions or nut drop appear.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false
+    },
+    {
+      "id": "arecanut:healthy_trunk",
+      "crop_id": "arecanut",
+      "name": "Healthy Arecanut Trunk / Stem",
+      "type": "healthy",
+      "pathogen": "none",
+      "affected_parts": [
+        "stem"
+      ],
+      "symptoms": [
+        "intact bark",
+        "no bleeding or longitudinal splits"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.0,
+        "high_humidity": 1.0,
+        "spreading_nearby": 1.0
+      },
+      "recheck_days": 30,
+      "treatments": [
+        {
+          "id": "arecanut_healthy_trunk_t1",
+          "category": "cultural",
+          "action": "No treatment needed. Protect trunk from mechanical injury and avoid excess basal moisture.",
+          "dosage_note": "No chemical dosage recommended.",
+          "safety_note": "Avoid unnecessary chemical use.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        }
+      ],
+      "escalation": "Rescan if reddish-brown ooze or deep cracks appear.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false
+    },
+    {
+      "id": "arecanut:stem_bleeding",
+      "crop_id": "arecanut",
+      "name": "Arecanut Stem Bleeding",
+      "type": "fungal",
+      "pathogen": "fungal (verify locally)",
+      "affected_parts": [
+        "stem"
+      ],
+      "symptoms": [
+        "dark reddish-brown liquid oozing from trunk",
+        "softened bark patches"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.2,
+        "high_humidity": 1.2,
+        "spreading_nearby": 1.3
+      },
+      "recheck_days": 14,
+      "treatments": [
+        {
+          "id": "arecanut_stem_bleeding_t1",
+          "category": "cultural",
+          "action": "Clean affected bark area carefully without deep wounding; improve drainage and consult CPCRI/KVK for approved protectant paste.",
+          "dosage_note": "Verify exact dilution/dosage against official ICAR/CIBRC label before spraying.",
+          "safety_note": "Use PPE (gloves/mask) and follow label pre-harvest waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to KVK/CPCRI if oozing continues or crown weakens.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "arecanut:stem_cracking",
+      "crop_id": "arecanut",
+      "name": "Arecanut Stem Cracking / Splitting",
+      "type": "physiological",
+      "pathogen": "physiological (verify locally)",
+      "affected_parts": [
+        "stem"
+      ],
+      "symptoms": [
+        "vertical splits along trunk",
+        "dried cracked bark"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.2,
+        "high_humidity": 1.2,
+        "spreading_nearby": 1.3
+      },
+      "recheck_days": 14,
+      "treatments": [
+        {
+          "id": "arecanut_stem_cracking_t1",
+          "category": "cultural",
+          "action": "Maintain uniform soil moisture, mulch the basin, avoid excess sun-scald/fertilizer shock, and inspect for secondary fungal infection.",
+          "dosage_note": "Verify exact dilution/dosage against official ICAR/CIBRC label before spraying.",
+          "safety_note": "Use PPE (gloves/mask) and follow label pre-harvest waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI / UAS",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to KVK/UAS if cracks widen or ooze liquid.",
+      "sources": [
+        "ICAR-CPCRI / UAS"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "black_pepper:healthy",
+      "crop_id": "black_pepper",
+      "name": "Healthy Black Pepper Leaf",
+      "type": "healthy",
+      "pathogen": "none",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "glossy dark green leaf",
+        "no spots or mottling"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.0,
+        "high_humidity": 1.0,
+        "spreading_nearby": 1.0
+      },
+      "recheck_days": 30,
+      "treatments": [
+        {
+          "id": "black_pepper_healthy_t1",
+          "category": "cultural",
+          "action": "No treatment needed. Maintain shade, drainage, and organic mulching.",
+          "dosage_note": "No chemical dosage recommended.",
+          "safety_note": "Avoid unnecessary chemical use.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": false
+        }
+      ],
+      "escalation": "Rescan if black water-soaked spots or yellowing appear.",
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": false
+    },
+    {
+      "id": "black_pepper:leaf_blight",
+      "crop_id": "black_pepper",
+      "name": "Black Pepper Leaf Blight",
+      "type": "fungal",
+      "pathogen": "fungal (verify locally)",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "irregular dark brown/black spreading lesions",
+        "dry papery leaf edges"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.2,
+        "high_humidity": 1.2,
+        "spreading_nearby": 1.3
+      },
+      "recheck_days": 14,
+      "treatments": [
+        {
+          "id": "black_pepper_leaf_blight_t1",
+          "category": "cultural",
+          "action": "Prune severely infected leaves for airflow, improve monsoon drainage, and apply only IISR/KVK-approved fungicide.",
+          "dosage_note": "Verify exact dilution/dosage against official ICAR/CIBRC label before spraying.",
+          "safety_note": "Use PPE (gloves/mask) and follow label pre-harvest waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to IISR/KVK if blight spreads rapidly during rains.",
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "black_pepper:yellow_mottle_virus",
+      "crop_id": "black_pepper",
+      "name": "Black Pepper Yellow Mottle Virus (PYMoV)",
+      "type": "viral",
+      "pathogen": "viral (verify locally)",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "yellow-green mosaic mottling",
+        "deformed or narrow leaves"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.2,
+        "high_humidity": 1.2,
+        "spreading_nearby": 1.3
+      },
+      "recheck_days": 14,
+      "treatments": [
+        {
+          "id": "black_pepper_yellow_mottle_virus_t1",
+          "category": "cultural",
+          "action": "No chemical cure for viral disease. Rogue severely stunted vines, sanitize pruning tools, and manage insect vectors with KVK guidance.",
+          "dosage_note": "Verify exact dilution/dosage against official ICAR/CIBRC label before spraying.",
+          "safety_note": "Use PPE (gloves/mask) and follow label pre-harvest waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-IISR",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to IISR/KVK for virus-free planting material advice.",
+      "sources": [
+        "ICAR-IISR"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "coconut:caterpillar_pest",
+      "crop_id": "coconut",
+      "name": "Coconut Black-Headed Caterpillar (CCI)",
+      "type": "pest",
+      "pathogen": "pest (verify locally)",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "dried scorched leaflet patches",
+        "silken galleries/caterpillars underneath"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.2,
+        "high_humidity": 1.2,
+        "spreading_nearby": 1.3
+      },
+      "recheck_days": 14,
+      "treatments": [
+        {
+          "id": "coconut_caterpillar_pest_t1",
+          "category": "cultural",
+          "action": "Cut and safely destroy heavily infested lower leaflets; contact CPCRI/KVK for biological parasitoid release (no blanket spraying).",
+          "dosage_note": "Verify exact dilution/dosage against official ICAR/CIBRC label before spraying.",
+          "safety_note": "Use PPE (gloves/mask) and follow label pre-harvest waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to KVK/CPCRI if outbreak spreads to neighboring palms.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "coconut:healthy_leaf",
+      "crop_id": "coconut",
+      "name": "Healthy Coconut Leaf",
+      "type": "healthy",
+      "pathogen": "none",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "healthy green leaflets",
+        "no grey spots or yellowing"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.0,
+        "high_humidity": 1.0,
+        "spreading_nearby": 1.0
+      },
+      "recheck_days": 30,
+      "treatments": [
+        {
+          "id": "coconut_healthy_leaf_t1",
+          "category": "cultural",
+          "action": "No treatment needed. Maintain basin moisture, balanced nutrition, and routine scouting.",
+          "dosage_note": "No chemical dosage recommended.",
+          "safety_note": "Avoid unnecessary chemical use.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": false
+        }
+      ],
+      "escalation": "Rescan if spots, flaccidity, or yellowing appear.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": false
+    },
+    {
+      "id": "coconut:wclwd_flaccidity",
+      "crop_id": "coconut",
+      "name": "Coconut Root (Wilt) — Flaccidity",
+      "type": "phytoplasma",
+      "pathogen": "phytoplasma (verify locally)",
+      "affected_parts": [
+        "leaf",
+        "crown"
+      ],
+      "symptoms": [
+        "inward ribbing/flaccidity of leaflets",
+        "weak drooping fronds"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.2,
+        "high_humidity": 1.2,
+        "spreading_nearby": 1.3
+      },
+      "recheck_days": 14,
+      "treatments": [
+        {
+          "id": "coconut_wclwd_flaccidity_t1",
+          "category": "cultural",
+          "action": "No chemical cure for phytoplasma. Improve soil drainage, apply balanced organic manure + soil-test-based micronutrients, and consult CPCRI.",
+          "dosage_note": "Verify exact dilution/dosage against official ICAR/CIBRC label before spraying.",
+          "safety_note": "Use PPE (gloves/mask) and follow label pre-harvest waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to CPCRI/KVK for integrated root (wilt) management.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true
+    },
+    {
+      "id": "coconut:wclwd_yellowing",
+      "crop_id": "coconut",
+      "name": "Coconut Root (Wilt) — Yellowing",
+      "type": "phytoplasma",
+      "pathogen": "phytoplasma (verify locally)",
+      "affected_parts": [
+        "leaf"
+      ],
+      "symptoms": [
+        "yellowing of middle/lower fronds",
+        "marginal leaflet necrosis"
+      ],
+      "context_likelihood": {
+        "recent_rain": 1.2,
+        "high_humidity": 1.2,
+        "spreading_nearby": 1.3
+      },
+      "recheck_days": 14,
+      "treatments": [
+        {
+          "id": "coconut_wclwd_yellowing_t1",
+          "category": "cultural",
+          "action": "No chemical cure for phytoplasma. Apply soil-test-based NPK + Mg/micronutrients + organic manure and manage leaf-rot secondary infections.",
+          "dosage_note": "Verify exact dilution/dosage against official ICAR/CIBRC label before spraying.",
+          "safety_note": "Use PPE (gloves/mask) and follow label pre-harvest waiting period.",
+          "waiting_period_days": 0,
+          "source": "ICAR-CPCRI",
+          "verification_needed": true
+        }
+      ],
+      "escalation": "Escalate to CPCRI/KVK for palm-health management plan.",
+      "sources": [
+        "ICAR-CPCRI"
+      ],
+      "verification_needed": true
+    }
+  ],
+  "context_questions": [
+    {
+      "id": "heavy_monsoon_rain",
+      "question": {
+        "en": "Heavy rain/monsoon in last 7-10 days?",
+        "kn": "ಕಳೆದ 7-10 ದಿನಗಳಲ್ಲಿ ಭಾರಿ ಮಳೆ/ಮಾನ್ಸೂನ್ ಆಗಿದೆಯೇ?",
+        "ml": "കഴിഞ്ഞ 7-10 ദിവസങ്ങളിൽ കനത്ത മഴ/മഴക്കാലം ഉണ്ടായോ?"
+      },
+      "type": "bool"
+    },
+    {
+      "id": "spreading_nearby",
+      "question": {
+        "en": "Is the problem spreading to nearby plants?",
+        "kn": "ಸಮಸ್ಯೆ ಹತ್ತಿರದ ಗಿಡಗಳಿಗೆ ಹರಡುತ್ತಿದೆಯೇ?",
+        "ml": "പ്രശ്നം അടുത്ത ചെടികളിലേക്ക് പകരുകയാണോ?"
+      },
+      "type": "bool"
+    },
+    {
+      "id": "gradual_over_months",
+      "question": {
+        "en": "Did this develop slowly over months?",
+        "kn": "ಇದು ತಿಂಗಳುಗಳ ಕಾಲ ನಿಧಾನವಾಗಿ ಅಭಿವೃದ್ಧಿಯಾಯಿತೇ?",
+        "ml": "ഇത് മാസങ്ങളായി പതുക്കെ വികസിച്ചതാണോ?"
+      },
+      "type": "bool"
+    },
+    {
+      "id": "tree_age",
+      "question": {
+        "en": "Plant/tree age (young/mature/old)?",
+        "kn": "ಗಿಡ/ಮರದ ವಯಸ್ಸು (ಯುವ/ಪ್ರೌಢ/ಹಳೆಯ)?",
+        "ml": "ചെടി/മരത്തിന്റെ പ്രായം (ഇളം/പക്വം/പഴയത്)?"
+      },
+      "type": "enum",
+      "options": [
+        "young",
+        "mature",
+        "old",
+        "unknown"
+      ]
+    }
+  ]
+}

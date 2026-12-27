@@ -1,0 +1,69 @@
+{
+  "arch": "mobilenet_v3_large",
+  "num_classes": 15,
+  "class_names": [
+    "banana:bract_mosaic",
+    "banana:healthy",
+    "banana:insect_pest",
+    "banana:moko_wilt",
+    "banana:panama_wilt",
+    "banana:sigatoka",
+    "banana:yellow_sigatoka",
+    "black_pepper:pollu_disease",
+    "black_pepper:quick_wilt",
+    "black_pepper:slow_decline",
+    "coconut:bud_root_dropping",
+    "coconut:bud_rot",
+    "coconut:leaf_blight",
+    "coconut:leaf_rot",
+    "coconut:stem_bleeding"
+  ],
+  "train_count": 5596,
+  "val_count": 789,
+  "best_val_acc": 0.9911,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.6281,
+      "train_acc": 0.9117,
+      "val_acc": 0.9848,
+      "elapsed_s": 71.5
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.3797,
+      "train_acc": 0.9866,
+      "val_acc": 0.9823,
+      "elapsed_s": 138.2
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.3583,
+      "train_acc": 0.9927,
+      "val_acc": 0.9835,
+      "elapsed_s": 206.2
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.3402,
+      "train_acc": 0.9977,
+      "val_acc": 0.9886,
+      "elapsed_s": 279.6
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.3367,
+      "train_acc": 0.9975,
+      "val_acc": 0.9911,
+      "elapsed_s": 348.3
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3313,
+      "train_acc": 0.9982,
+      "val_acc": 0.9899,
+      "elapsed_s": 418.1
+    }
+  ],
+  "note": "Trained on Black Pepper, Banana, and Coconut (Arecanut skipped until 0-8 numeric labels are verified)."
+}
