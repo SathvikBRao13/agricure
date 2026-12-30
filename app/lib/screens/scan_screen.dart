@@ -72,6 +72,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
   static const Rect _defaultFocusRect = Rect.fromLTWH(0.2, 0.2, 0.6, 0.6);
   Rect _focusRect = _defaultFocusRect;
+  bool _focusDragging = false;
 
   XFile? _image;
   Uint8List? _imageBytes;
@@ -240,6 +241,9 @@ class _ScanScreenState extends State<ScanScreen> {
 
     return ListView(
       padding: const EdgeInsets.all(16),
+      physics: _focusDragging
+          ? const NeverScrollableScrollPhysics()
+          : const AlwaysScrollableScrollPhysics(),
       children: [
         Text(t('home_sub'), style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 12),
@@ -278,6 +282,10 @@ class _ScanScreenState extends State<ScanScreen> {
                     child: FocusFrameOverlay(
                       rect: _focusRect,
                       onChanged: (r) => setState(() => _focusRect = r),
+                      onActiveChanged: (v) {
+                        if (_focusDragging == v) return;
+                        setState(() => _focusDragging = v);
+                      },
                     ),
                   ),
                   if (_loading)

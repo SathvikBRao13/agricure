@@ -40,6 +40,13 @@ PLANT_PROMPTS = [
     "a photo of a black pepper vine leaf or berries",
     "a photo of a diseased or yellowing plant leaf or rotting stem",
     "a photo of plant roots or palm tree base",
+    "a close-up photo of brown tree bark, wood texture, or palm stem",
+    "a close-up photo of a dry brown arecanut or coconut nut",
+    "a shaded close-up photo of a dark palm trunk or tree bark in low light",
+    "a dark close-up photo of a plant part taken on a phone camera",
+    "a close-up photo of a shaded palm tree trunk or bark",
+    "a close-up photo of exposed tree roots at a palm base (close-up)",
+    "a close-up photo of a dry arecanut or coconut nut on the ground",
 ]
 NON_PLANT_PROMPTS = [
     "a screenshot of a webpage, app screen, or text table",
@@ -147,7 +154,8 @@ class ZeroShotCLIP:
         all_gate = PLANT_PROMPTS + NON_PLANT_PROMPTS
         gate_probs = self._score_prompts(img_feat, all_gate)
         plant_prob = float(sum(gate_probs[: len(PLANT_PROMPTS)]))
-        is_plant = plant_prob >= 0.42
+        plant_threshold = 0.25  # only hard-reject if plant_prob < 0.25
+        is_plant = plant_prob >= plant_threshold
 
         # 2) Crop zero-shot
         crop_labels = [k for k, _ in CROP_PROMPTS]
@@ -176,18 +184,30 @@ class ZeroShotCLIP:
             if best_cid is not None:
                 few_shot_match = {"condition_id": best_cid, "cosine_sim": round(best_sim, 4)}
 
-        return {
+        result = {
             "available": True,
             "model_id": self.model_id,
             "device": str(self.device),
             "is_plant": is_plant,
             "plant_prob": round(plant_prob, 4),
+            "plant_threshold": plant_threshold,
             "crop": crop_pred,
             "crop_conf": round(crop_conf, 4),
             "part": part_pred,
             "part_conf": round(part_conf, 4),
             "few_shot": few_shot_match,
         }
+        reason = (
+            f"plant_prob={plant_prob:.4f} {'>=' if is_plant else '<'} threshold={plant_threshold:.2f}; "
+            f"top_crop={crop_pred}({crop_conf:.3f}) top_part={part_pred}({part_conf:.3f})"
+        )
+        print(
+            f"[PLANT_GATE] gate=clip is_plant={is_plant} plant_prob={plant_prob:.4f} "
+            f"threshold={plant_threshold:.2f} crop={crop_pred} crop_conf={crop_conf:.4f} "
+            f"part={part_pred} part_conf={part_conf:.4f} reason={reason}",
+            flush=True,
+        )
+        return result
 
     def enroll_few_shot(self, condition_id: str, image_paths: List[str]) -> Dict[str, Any]:
         """Enroll 1-10 real phone photos for instant zero-retrain recognition."""

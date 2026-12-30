@@ -43,6 +43,13 @@ cls_model = DLClassifier(weights_path=os.environ.get("AGRI_CLS_WEIGHTS"))
 clip_model = ZeroShotCLIP()
 gemini_model = GeminiVisionAnalyzer()
 SEED: Dict[str, Any] = {"conditions": [], "context_questions": [], "crops": []}
+print(
+    f"[AGRI_STARTUP] cls_loaded={cls_model.available()} cls_weights={cls_model.weights_path} "
+    f"arch={getattr(cls_model, 'arch', None)} classes={len(getattr(cls_model, 'class_names', []) or [])} "
+    f"temp={getattr(cls_model, 'temperature', None)} calibrated={getattr(cls_model, 'calibrated', None)} "
+    f"model_version={cls_model.model_version} err={cls_model.error}",
+    flush=True,
+)
 
 
 def load_seed() -> Dict[str, Any]:
@@ -170,10 +177,16 @@ def _crop_image_to_focus(image_path: str, focus: Dict[str, float]) -> str:
         ih, iw = img.shape[:2]
         if iw < 10 or ih < 10:
             return image_path
-        x = int(round(focus["x"] * iw))
-        y = int(round(focus["y"] * ih))
-        w = int(round(focus["w"] * iw))
-        h = int(round(focus["h"] * ih))
+        # Add small padding so tight focus boxes don't cut off plant edges.
+        pad = 0.08
+        fx = max(0.0, float(focus["x"]) - pad * float(focus["w"]))
+        fy = max(0.0, float(focus["y"]) - pad * float(focus["h"]))
+        fw = min(1.0 - fx, float(focus["w"]) * (1.0 + 2 * pad))
+        fh = min(1.0 - fy, float(focus["h"]) * (1.0 + 2 * pad))
+        x = int(round(fx * iw))
+        y = int(round(fy * ih))
+        w = int(round(fw * iw))
+        h = int(round(fh * ih))
         # Clamp to pixel bounds.
         x = max(0, min(x, iw - 1))
         y = max(0, min(y, ih - 1))
@@ -186,6 +199,7 @@ def _crop_image_to_focus(image_path: str, focus: Dict[str, float]) -> str:
         if cropped.size == 0:
             return image_path
         ok = cv2.imwrite(image_path, cropped)
+        print(f"[FOCUS_CROP] applied focus={focus} padded_box=x:{x} y:{y} w:{w} h:{h} img={iw}x{ih}", flush=True)
         return image_path if ok else image_path
     except Exception:
         # Fallback: keep full image if cropping fails.
@@ -348,6 +362,8 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
     # Optional Hybrid Gemini Vision fast-path (env-gated by GEMINI_API_KEY).
     # Gemini ONLY sees/classifies; treatments ALWAYS come from verified seed_data.json.
     gem_error = None
+    gem_not_plant = False
+    gem_not_plant_reason = ""
     if gemini_model.available():
         allowed_ids = [str(c.get("id")) for c in SEED.get("conditions", []) if c.get("id")]
         gem = gemini_model.analyze(image_path, allowed_ids, crop_hint=crop_hint, part_hint=part_hint)
@@ -355,88 +371,104 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
             gem_error = gem.get("error")
             print(f"[GEMINI_FALLBACK] {gem.get('error')}", flush=True)
         if gem.get("available"):
-            if not gem.get("is_plant", True):
+            gem_is_plant = bool(gem.get("is_plant", True))
+            gem_conf = max(0.0, min(1.0, float(gem.get("confidence") or 0.0)))
+            g_gate_conf = gem_conf
+            gem_reason = "; ".join(str(x) for x in (gem.get("visual_evidence") or [])) or "Gemini marked image as not_a_plant"
+            print(
+                f"[PLANT_GATE] gate=gemini is_plant={gem_is_plant} confidence={gem_conf:.4f} "
+                f"crop={gem.get('crop')} part={gem.get('part')} reason={gem_reason}",
+                flush=True,
+            )
+            if not gem_is_plant and g_gate_conf >= 0.70:
+                print(f"[PLANT_GATE] gate=gemini is_plant=False score={g_gate_conf:.3f} reason=gemini_reject", flush=True)
                 conn = get_conn(DB_PATH)
-                insert(conn, "scans", {
-                    "id": scan_id, "device_id": device, "image_path": image_path, "captured_at": _now(),
-                    "gps_lat": gps_lat, "gps_lng": gps_lng, "crop_hint": crop_hint, "part_hint": part_hint,
-                    "consent_pilot": 1 if consent_pilot else 0, "status": "not_a_plant",
-                    "model_versions": json.dumps({"stage1": gem.get("model_id"), "stage2": "gemini-vision-gate", "model_mode": "gemini-vision"})
-                })
-                conn.close()
+                try:
+                    insert(conn, "scans", {
+                        "id": scan_id, "device_id": device, "image_path": image_path, "captured_at": _now(),
+                        "gps_lat": gps_lat, "gps_lng": gps_lng, "crop_hint": crop_hint, "part_hint": part_hint,
+                        "consent_pilot": 1 if consent_pilot else 0, "status": "not_a_plant",
+                        "model_versions": json.dumps({"stage1": det.model_version, "stage2": "plant-gate-v1", "model_mode": "gemini-gate", "cls_model_loaded": cls_model.available()}),
+                    })
+                finally:
+                    conn.close()
                 return {
                     "scan_id": scan_id, "diagnosis_id": None, "status": "not_a_plant", "is_plant": False,
                     "message": "No plant detected in the focus box. Please point the camera at a leaf, nut, stem, or fruit.",
-                    "reason": "; ".join(str(x) for x in (gem.get("visual_evidence") or [])),
-                    "stage1": {**det.to_dict(), "crop": "unknown", "part": "unknown"},
-                    "stage2": None, "top_candidates": [], "diagnosis": None, "treatment": None,
-                    "severity": None, "confidence": 0.0, "model_mode": "gemini-vision",
-                    "model_notice": f"Gemini Vision ({gem.get('model_id')}) rejected non-plant image.",
-                    "warning": "No plant detected. Diagnosis was not run.",
-                    "context_questions": [], "needs_review": False,
-                    "confirm_prompt": {"en": "No plant detected. Please scan a leaf, nut, stem, or fruit.", "kn": "ಸಸ್ಯ ಪತ್ತೆಯಾಗಿಲ್ಲ.", "ml": "സസ്യം കണ്ടെത്താനായില്ല."},
+                    "reason": gem_reason, "plant_gate": {"is_plant": False, "gate": "gemini", "confidence": g_gate_conf, "reason": gem_reason},
+                    "stage1": {**det.to_dict(), "crop": "unknown", "part": "unknown"}, "stage2": None,
+                    "top_candidates": [], "diagnosis": None, "treatment": None, "severity": None, "confidence": 0.0,
+                    "model_mode": "gemini-gate", "model_notice": "Gemini plant gate rejected image before diagnosis.",
+                    "warning": "No plant detected. Diagnosis was not run.", "context_questions": [], "needs_review": False,
+                    "confirm_prompt": {"en": "No plant detected. Please scan a leaf, nut, stem, or fruit.", "kn": "ಸಸ್ಯ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಎಲೆ/ಕಾಯಿ/ಕಾಂಡ/ಹಣ್ಣು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.", "ml": "ചെടി കണ്ടെത്തിയില്ല. ദയവായി ഇല/കായ്/തണ്ട്/പഴം സ്കാൻ ചെയ്യുക."},
                 }
-            g_cid = str(gem.get("condition_id") or "unknown")
-            g_conf = max(0.0, min(1.0, float(gem.get("confidence") or 0.0)))
-            g_crop = str(gem.get("crop") or det.crop)
-            g_part = str(gem.get("part") or det.part)
-            is_non_target = g_cid.startswith("other:") or g_crop == "other"
-            if is_non_target and g_cid == "unknown":
-                g_cid = "other:non_target_tree"
-            g_cond = _seed_condition(g_cid)
-            g_name = g_cond.get("name") if g_cond else ("Not a target crop/plant" if is_non_target else g_cid)
-            det.crop, det.part = g_crop, g_part
-            det.crop_conf, det.part_conf = g_conf, g_conf
-            det.model_version = f"gemini:{gem.get('model_id')}"
-            g_alts = [
-                {"condition_id": str(a.get("condition_id")), "condition_name": (_seed_condition(str(a.get("condition_id"))) or {}).get("name", str(a.get("condition_id"))), "conf": round(float(a.get("confidence") or 0.0), 4)}
-                for a in (gem.get("alternatives") or [])[:2]
-            ]
-            g_top = [{"condition_id": g_cid, "condition_name": g_name, "confidence": round(g_conf, 4), "reasons": ["Gemini Vision"]}] + [
-                {"condition_id": a["condition_id"], "condition_name": a["condition_name"], "confidence": a["conf"], "reasons": ["Gemini Vision alt"]} for a in g_alts
-            ]
-            g_treatment = _treatment_for_condition(g_cid, crop=g_crop)
-            g_low = (not is_non_target) and g_conf < 0.45
-            g_status = "non_target" if is_non_target else ("low_confidence" if g_low else "done")
-            g_evidence = [str(x) for x in (gem.get("visual_evidence") or [])]
-            g_sev = str(gem.get("severity") or "unknown")
-            g_area = round(float(gem.get("affected_area_pct") or 0.0), 2)
-            g_stage2 = {
-                "condition_id": g_cid, "condition_name": g_name, "confidence": round(g_conf, 4),
-                "severity": g_sev, "affected_area_pct": g_area, "yellowing_pct": 0.0, "lesion_pct": 0.0,
-                "texture_notes": g_evidence, "alternatives": g_alts, "model_version": f"gemini:{gem.get('model_id')}",
-                "top_candidates": g_top, "model_mode": "gemini-vision+verified-db", "visual_evidence": g_evidence,
-            }
-            conn = get_conn(DB_PATH)
-            try:
-                insert(conn, "scans", {
-                    "id": scan_id, "device_id": device, "image_path": image_path, "captured_at": _now(),
-                    "gps_lat": gps_lat, "gps_lng": gps_lng, "crop_hint": crop_hint, "part_hint": part_hint,
-                    "consent_pilot": 1 if consent_pilot else 0, "status": g_status,
-                    "model_versions": json.dumps({"stage1": det.model_version, "stage2": g_stage2["model_version"], "model_mode": "gemini-vision+verified-db"}),
-                })
-                insert(conn, "diagnoses", {
-                    "id": diag_id, "scan_id": scan_id, "tree_id": None,
-                    "crop_pred": det.crop, "crop_conf": det.crop_conf, "part_pred": det.part, "part_conf": det.part_conf,
-                    "condition_id": g_cid, "condition_name": g_name, "condition_conf": g_conf,
+            if not gem_is_plant and g_gate_conf < 0.70:
+                # Low-confidence Gemini not-plant: fall through to CLIP/HSV second opinion.
+                gem_not_plant = True
+                gem_not_plant_reason = gem_reason
+                print(f"[PLANT_GATE] gate=gemini is_plant=False score={g_gate_conf:.3f} reason=low_confidence_fallthrough", flush=True)
+            else:
+                g_cid = str(gem.get("condition_id") or "unknown")
+                g_conf = max(0.0, min(1.0, float(gem.get("confidence") or 0.0)))
+                g_crop = str(gem.get("crop") or det.crop)
+                g_part = str(gem.get("part") or det.part)
+                is_non_target = g_cid.startswith("other:") or g_crop == "other"
+                if is_non_target and g_cid == "unknown":
+                    g_cid = "other:non_target_tree"
+                g_cond = _seed_condition(g_cid)
+                g_name = g_cond.get("name") if g_cond else ("Not a target crop/plant" if is_non_target else g_cid)
+                det.crop, det.part = g_crop, g_part
+                det.crop_conf, det.part_conf = g_conf, g_conf
+                det.model_version = f"gemini:{gem.get('model_id')}"
+                g_alts = [
+                    {"condition_id": str(a.get("condition_id")), "condition_name": (_seed_condition(str(a.get("condition_id"))) or {}).get("name", str(a.get("condition_id"))), "conf": round(float(a.get("confidence") or 0.0), 4)}
+                    for a in (gem.get("alternatives") or [])[:2]
+                ]
+                g_top = [{"condition_id": g_cid, "condition_name": g_name, "confidence": round(g_conf, 4), "reasons": ["Gemini Vision"]}] + [
+                    {"condition_id": a["condition_id"], "condition_name": a["condition_name"], "confidence": a["conf"], "reasons": ["Gemini Vision alt"]} for a in g_alts
+                ]
+                g_treatment = _treatment_for_condition(g_cid, crop=g_crop)
+                g_low = (not is_non_target) and g_conf < 0.45
+                g_status = "non_target" if is_non_target else ("low_confidence" if g_low else "done")
+                g_evidence = [str(x) for x in (gem.get("visual_evidence") or [])]
+                g_sev = str(gem.get("severity") or "unknown")
+                g_area = round(float(gem.get("affected_area_pct") or 0.0), 2)
+                g_stage2 = {
+                    "condition_id": g_cid, "condition_name": g_name, "confidence": round(g_conf, 4),
                     "severity": g_sev, "affected_area_pct": g_area, "yellowing_pct": 0.0, "lesion_pct": 0.0,
-                    "texture_notes": json.dumps(g_evidence), "alternatives": json.dumps(g_alts),
-                    "context_answers": json.dumps({}), "needs_review": 1 if g_low else 0,
-                    "review_reason": "low_confidence" if g_low else None, "created_at": _now(),
-                    "top_candidates": json.dumps(g_top), "model_mode": "gemini-vision+verified-db",
-                    "visual_evidence": json.dumps(g_evidence),
-                })
-            finally:
-                conn.close()
-            return {
-                "scan_id": scan_id, "diagnosis_id": diag_id, "status": g_status, "low_confidence": g_low,
-                "is_plant": True, "is_target_crop": not is_non_target, "stage1": det.to_dict(), "stage2": g_stage2,
-                "top_candidates": g_top, "model_mode": "gemini-vision+verified-db",
-                "model_notice": f"Diagnosed by Gemini Vision ({gem.get('model_id')}); treatments strictly from verified ICAR/CPCRI/IISR/NRCB DB.",
-                "warning": (f"Low confidence ({int(round(g_conf*100))}%). Verify visually or with KVK." if g_low else ("Non-target plant/tree detected." if is_non_target else None)),
-                "treatment": g_treatment, "context_questions": [], "needs_review": g_low,
-                "confirm_prompt": {"en": f"Detected: {det.crop} / {det.part} — {g_name}", "kn": f"ಪತ್ತೆ: {det.crop} / {det.part}", "ml": f"കണ്ടെത്തിയത്: {det.crop} / {det.part}"},
-            }
+                    "texture_notes": g_evidence, "alternatives": g_alts, "model_version": f"gemini:{gem.get('model_id')}",
+                    "top_candidates": g_top, "model_mode": "gemini-vision+verified-db", "visual_evidence": g_evidence,
+                }
+                conn = get_conn(DB_PATH)
+                try:
+                    insert(conn, "scans", {
+                        "id": scan_id, "device_id": device, "image_path": image_path, "captured_at": _now(),
+                        "gps_lat": gps_lat, "gps_lng": gps_lng, "crop_hint": crop_hint, "part_hint": part_hint,
+                        "consent_pilot": 1 if consent_pilot else 0, "status": g_status,
+                        "model_versions": json.dumps({"stage1": det.model_version, "stage2": g_stage2["model_version"], "model_mode": "gemini-vision+verified-db"}),
+                    })
+                    insert(conn, "diagnoses", {
+                        "id": diag_id, "scan_id": scan_id, "tree_id": None,
+                        "crop_pred": det.crop, "crop_conf": det.crop_conf, "part_pred": det.part, "part_conf": det.part_conf,
+                        "condition_id": g_cid, "condition_name": g_name, "condition_conf": g_conf,
+                        "severity": g_sev, "affected_area_pct": g_area, "yellowing_pct": 0.0, "lesion_pct": 0.0,
+                        "texture_notes": json.dumps(g_evidence), "alternatives": json.dumps(g_alts),
+                        "context_answers": json.dumps({}), "needs_review": 1 if g_low else 0,
+                        "review_reason": "low_confidence" if g_low else None, "created_at": _now(),
+                        "top_candidates": json.dumps(g_top), "model_mode": "gemini-vision+verified-db",
+                        "visual_evidence": json.dumps(g_evidence),
+                    })
+                finally:
+                    conn.close()
+                return {
+                    "scan_id": scan_id, "diagnosis_id": diag_id, "status": g_status, "low_confidence": g_low,
+                    "is_plant": True, "is_target_crop": not is_non_target, "stage1": det.to_dict(), "stage2": g_stage2,
+                    "top_candidates": g_top, "model_mode": "gemini-vision+verified-db",
+                    "model_notice": f"Diagnosed by Gemini Vision ({gem.get('model_id')}); treatments strictly from verified ICAR/CPCRI/IISR/NRCB DB.",
+                    "warning": (f"Low confidence ({int(round(g_conf*100))}%). Verify visually or with KVK." if g_low else ("Non-target plant/tree detected." if is_non_target else None)),
+                    "treatment": g_treatment, "context_questions": [], "needs_review": g_low,
+                    "confirm_prompt": {"en": f"Detected: {det.crop} / {det.part} — {g_name}", "kn": f"ಪತ್ತೆ: {det.crop} / {det.part}", "ml": f"കണ്ടെത്തിയത്: {det.crop} / {det.part}"},
+                }
 
     # Plant-presence gate: prefer Zero-Shot CLIP semantic check, fallback to HSV check.
     clip_res = clip_model.analyze(image_path)
@@ -483,6 +515,15 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
     else:
         plant_gate = check_is_plant(image_path, box=det.box)
     if not plant_gate.get("is_plant", False):
+        reason = str(plant_gate.get("reason") or "Plant gate rejected image")
+        if gem_not_plant:
+            reason = f"{reason} | Gemini second opinion also flagged non-plant: {gem_not_plant_reason}"
+        gate_name = "clip" if clip_available else "hsv"
+        gate_score = plant_gate.get("plant_prob", plant_gate.get("plant_color_ratio", 0.0))
+        print(
+            f"[PLANT_GATE] gate={gate_name} is_plant=False score={gate_score} reason={reason}",
+            flush=True,
+        )
         conn = get_conn(DB_PATH)
         insert(conn, "scans", {
             "id": scan_id, "device_id": device, "image_path": image_path, "captured_at": _now(),
@@ -497,7 +538,7 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
             "status": "not_a_plant",
             "is_plant": False,
             "message": "No plant detected in the focus box. Please point the camera at a leaf, nut, stem, or fruit.",
-            "reason": plant_gate.get("reason"),
+            "reason": reason,
             "plant_gate": plant_gate,
             "stage1": {**det.to_dict(), "crop": "unknown", "part": "unknown"},
             "stage2": None,
@@ -511,8 +552,17 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
             "warning": "No plant detected. Diagnosis was not run.",
             "context_questions": [],
             "needs_review": False,
-            "confirm_prompt": {"en": "No plant detected. Please scan a leaf, nut, stem, or fruit.", "kn": "???? ???????????. ???????? ???/????/????/????? ??????.", "ml": "???? ??????????????. ?????? ??/????/?????/??? ?????????."}
+            "confirm_prompt": {"en": "No plant detected. Please scan a leaf, nut, stem, or fruit.", "kn": "ಸಸ್ಯ ಪತ್ತೆಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಎಲೆ/ಕಾಯಿ/ಕಾಂಡ/ಹಣ್ಣು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.", "ml": "സസ്യം കണ്ടെത്താനായില്ല. ദയവായി ഇല/കായ്/തണ്ട്/പഴം സ്കാൻ ചെയ്യുക."}
         }
+
+    # Gemini said not_plant but CLIP/HSV second opinion says plant -> continue with diagnosis.
+    if gem_not_plant and plant_gate.get("is_plant", False):
+        print(
+            f"[PLANT_GATE] OVERRIDE gemini_not_plant but gate={plant_gate.get('model_mode')} "
+            f"is_plant=True score={plant_gate.get('plant_prob', plant_gate.get('plant_color_ratio', 'n/a'))} "
+            f"reason={plant_gate.get('reason')}",
+            flush=True,
+        )
 
     # Infer true crop/part from DL condition ID when model predicts (avoid hardcoded arecanut/leaf fallback)
     def _part_for_condition(cid: str, fallback_part: str) -> str:
@@ -586,6 +636,8 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
                         hint_mapped.append({"condition_id": cid, "condition_name": str(p.get("condition_name", cid)), "confidence": float(p.get("confidence", 0.0)), "reasons": ["real DL softmax probability (hint-filtered, class not in seed DB)"]})
                 hint_mapped = [m for m in hint_mapped if str(m["condition_id"]).lower().startswith(user_crop_hint + ":")]
             hint_crop_mismatch = False
+            clip_target_guarded = False
+            clip_non_target_guarded = False
             if user_crop_hint and mapped and not crop_mapped and hint_mapped:
                 # Use DL hint-filtered prediction (same crop) instead of cross-crop global top1.
                 top = hint_mapped[0]
@@ -614,28 +666,85 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
                 )
             else:
                 top = crop_mapped[0] if crop_mapped else (mapped[0] if mapped else None)
-                # If DL is low-confidence and disagrees with a confident CLIP crop, prefer CLIP crop.
+                # CLIP-vs-DL guard: never let DL non-target/other or low-conf cross-crop override a confident CLIP target crop.
                 if top and (not user_crop_hint):
                     top1_conf = float(top.get("confidence") or 0.0)
                     clip_crop = str((clip_res or {}).get("crop") or "").lower().strip()
                     clip_conf = float((clip_res or {}).get("crop_conf") or 0.0)
                     clip_ok = bool((clip_res or {}).get("available")) and clip_conf >= 0.55
-                    dl_top_crop = str(top.get("condition_id", "")).split(":", 1)[0].lower()
-                    if top1_conf < 0.45 and clip_ok and clip_crop and dl_top_crop != clip_crop:
+                    dl_top_cid = str(top.get("condition_id", ""))
+                    dl_top_crop = dl_top_cid.split(":", 1)[0].lower()
+                    dl_is_non_target = dl_top_crop == "other" or dl_top_cid.startswith("other:") or dl_top_cid == "non_target_tree"
+                    clip_target_ok = clip_ok and clip_crop not in ("", "other", "unknown")
+                    if clip_target_ok and dl_is_non_target:
+                        # CLIP confidently indicates a supported target crop; DL "other/non_target_tree" must not mislabel it.
+                        clip_conflict_note = (
+                            f"CLIP target crop={clip_crop} (conf={clip_conf:.3f}) kept; "
+                            f"ignored DL non-target top1 {dl_top_cid} (p={top1_conf:.3f})."
+                        )
+                        det.crop = clip_crop
+                        det.crop_conf = clip_conf
+                        det.part = str((clip_res or {}).get("part") or det.part)
+                        if (clip_res or {}).get("part_conf") is not None:
+                            try:
+                                det.part_conf = float((clip_res or {}).get("part_conf") or det.part_conf)
+                            except Exception:
+                                pass
+                        det.model_version = f"{dl.get('model_version', 'dl-cls')}+clip-target-guard"
+                        all_crop = [c for c in SEED.get("conditions", []) if str(c.get("crop_id", "")).lower() == clip_crop] or list(SEED.get("conditions", []))
+                        candidates = [c for c in all_crop if (det.part or "").lower() in [str(p).lower() for p in (c.get("affected_parts") or [])]] or all_crop
+                        top = {
+                            "condition_id": f"{clip_crop}:unknown",
+                            "condition_name": "Unknown / needs review",
+                            "confidence": 0.0,
+                            "reasons": [f"DL predicted non-target ({dl_top_cid}, p={top1_conf:.3f}) but CLIP target crop '{clip_crop}' was confident; returning honest unknown (no non-target override)."],
+                        }
+                        mapped = [top]
+                        clip_target_guarded = True
+                        model_mode = "clip-target-guard-non-target-dl"
+                        model_notice = (
+                            f"CLIP confident target crop '{clip_crop}' kept. DL non-target prediction ({dl_top_cid}, p={top1_conf:.3f}) "
+                            f"was not allowed to override crop/part. Honest low-confidence unknown returned; verify with KVK."
+                        )
+                    elif top1_conf < 0.45 and clip_ok and clip_crop and dl_top_crop != clip_crop:
                         clip_mapped = [m for m in mapped if str(m.get("condition_id", "")).lower().startswith(clip_crop + ":")]
                         if clip_mapped:
                             top = clip_mapped[0]
                         else:
-                            # No DL class for CLIP crop: fall back to CLIP-crop heuristic (not cross-crop DL guess)
-                            det.crop = clip_crop
-                            det.crop_conf = clip_conf
-                            det.part = user_part_hint or det.part
-                            det.model_version = f"{dl.get('model_version', 'dl-cls')}+clip-crop-guard"
-                            all_crop = [c for c in SEED.get("conditions", []) if str(c.get("crop_id", "")).lower() == clip_crop] or list(SEED.get("conditions", []))
-                            candidates = [c for c in all_crop if (det.part or "").lower() in [str(p).lower() for p in (c.get("affected_parts") or [])]] or all_crop
-                            model_mode = "heuristic-clip-crop-fallback"
-                            model_notice = f"WARNING: Low-confidence DL ({top1_conf:.2f}) disagreed with confident CLIP crop '{clip_crop}'. Used CLIP-crop heuristic fallback."
-                            top = None
+                            # No DL class for CLIP crop.
+                            if clip_crop in ("", "other", "unknown") or clip_crop not in known_crops_all:
+                                # Non-target/unknown crop: do NOT fall back to all-crop heuristic (causes cross-crop bogus diagnosis).
+                                det.crop = "other"
+                                det.crop_conf = clip_conf
+                                det.part = str((clip_res or {}).get("part") or det.part)
+                                if (clip_res or {}).get("part_conf") is not None:
+                                    try:
+                                        det.part_conf = float((clip_res or {}).get("part_conf") or det.part_conf)
+                                    except Exception:
+                                        pass
+                                det.model_version = f"{dl.get('model_version', 'dl-cls')}+clip-non-target-guard"
+                                top = {
+                                    "condition_id": "other:non_target_tree",
+                                    "condition_name": "Non-target plant / uncertain tree",
+                                    "confidence": float(clip_conf),
+                                    "reasons": [f"CLIP indicated non-target/other crop (conf={float(clip_conf):.3f}); DL weights loaded but image did not match supported crop diseases. No cross-crop heuristic fallback."],
+                                }
+                                mapped = [top]
+                                model_mode = "clip-non-target-guard"
+                                model_notice = "Non-target plant or uncertain tree - DL weights are loaded but image did not match supported crop diseases."
+                                clip_non_target_guarded = True
+                                # top stays set (do NOT call diagnose_from_candidates over all crops)
+                            else:
+                                # Supported crop but no DL class for it: fall back to CLIP-crop heuristic (not cross-crop DL guess)
+                                det.crop = clip_crop
+                                det.crop_conf = clip_conf
+                                det.part = user_part_hint or det.part
+                                det.model_version = f"{dl.get('model_version', 'dl-cls')}+clip-crop-guard"
+                                all_crop = [c for c in SEED.get("conditions", []) if str(c.get("crop_id", "")).lower() == clip_crop] or list(SEED.get("conditions", []))
+                                candidates = [c for c in all_crop if (det.part or "").lower() in [str(p).lower() for p in (c.get("affected_parts") or [])]] or all_crop
+                                model_mode = "heuristic-clip-crop-fallback"
+                                model_notice = f"WARNING: Low-confidence DL ({top1_conf:.2f}) disagreed with confident CLIP crop '{clip_crop}'. Used CLIP-crop heuristic fallback."
+                                top = None
             if top:
                 cid_top = str(top["condition_id"])
                 top_conf = float(top["confidence"])
@@ -685,7 +794,25 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
                     visual_evidence=[f"Real DL prediction ({dl.get('arch')})", f"top1={cid_top} p={top['confidence']:.4f}"] + (["Rejected as non-target crop/plant class."] if is_non_target else []),
                 )
                 model_mode = "trained-dl"
-                if hint_crop_mismatch:
+                if clip_non_target_guarded:
+                    model_mode = "clip-non-target-guard"
+                    diag.model_mode = "clip-non-target-guard"
+                    diag.condition_id = "other:non_target_tree"
+                    diag.condition_name = "Non-target plant / uncertain tree"
+                    diag.confidence = float((top or {}).get("confidence") or 0.0)
+                    diag.severity = "not_target"
+                    diag.affected_area_pct = 0.0
+                    diag.yellowing_pct = 0.0
+                    diag.lesion_pct = 0.0
+                    diag.alternatives = []
+                    diag.top_candidates = list(mapped[:3]) if mapped else [{"condition_id": "other:non_target_tree", "condition_name": "Non-target plant / uncertain tree", "confidence": diag.confidence}]
+                    diag.visual_evidence = [f"CLIP non-target/uncertain guard (crop={det.crop}, conf={float((clip_res or {}).get('crop_conf') or 0.0):.3f}); no cross-crop heuristic fallback."] + list(getattr(diag, "visual_evidence", []) or [])
+                    model_notice = "Non-target plant or uncertain tree - DL weights are loaded but image did not match supported crop diseases."
+                elif clip_target_guarded:
+                    diag.model_mode = "clip-target-guard-non-target-dl"
+                    diag.visual_evidence = [f"CLIP target crop guard applied (kept {det.crop}/{det.part}); DL non-target top1 ignored."] + list(getattr(diag, "visual_evidence", []) or [])
+                    # model_notice already set by guard above
+                elif hint_crop_mismatch:
                     model_notice = (
                         f"DL model did not produce a {user_crop_hint} prediction (cross-crop top was ignored). "
                         f"Safe unknown returned for '{user_crop_hint}'. Retake clear close-up or verify with KVK."
@@ -695,35 +822,70 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
             else:
                 diag = diagnose_from_candidates(candidates, image_path, box=det.box)
                 if model_mode not in ("heuristic-crop-hint-fallback", "heuristic-clip-crop-fallback"):
-                    model_mode = "heuristic-fallback-untrained"
-                    model_notice = "WARNING: DL model loaded but returned no predictions; fell back to untrained heuristic."
+                    model_mode = "heuristic-fallback-error"
+                    model_notice = "WARNING: DL model loaded but returned no predictions; fell back to heuristic."
             # CLIP-vs-DL conflict reconciliation (only when no user crop/part hints).
             if (not user_crop_hint) and (not user_part_hint) and clip_available and clip_crop and clip_crop_conf >= 0.45:
-                known_or_other = (clip_crop in known_crops_all) or (clip_crop == "other")
-                if known_or_other:
-                    dl_top1 = top if (top is not None and isinstance(top, dict)) else None
-                    if dl_top1 is None and mapped:
-                        dl_top1 = mapped[0]
-                    dl_top1_cid = str((dl_top1 or {}).get("condition_id") or "")
-                    dl_top1_conf = float((dl_top1 or {}).get("confidence") or 0.0)
-                    dl_top_crop = dl_top1_cid.split(":", 1)[0].strip().lower() if ":" in dl_top1_cid else ""
-                    dl_top_part = _part_for_condition(dl_top1_cid, det.part) if dl_top1_cid else det.part
-                    differs = (dl_top_crop != clip_crop) or (str(dl_top_part or "").lower() != str(clip_part or "").lower())
-                    low_conf = dl_top1_conf < 0.45
-                    if differs and (low_conf or dl_top_crop != clip_crop):
-                        clip_conflict_note = (
-                            f"CLIP crop={clip_crop} (conf={clip_crop_conf:.3f}) vs DL top1 {dl_top1_cid or 'none'} (p={dl_top1_conf:.3f}): kept CLIP crop/part."
-                        )
-                        det.crop = clip_crop
-                        det.crop_conf = clip_crop_conf
-                        if clip_part:
-                            det.part = clip_part
-                            det.part_conf = clip_part_conf
-                        det.model_version = f"{det.model_version}+clip-reconciled"
+                if clip_non_target_guarded or clip_target_guarded:
+                    pass  # already guarded; do not override
+                else:
+                    known_or_other = (clip_crop in known_crops_all) or (clip_crop == "other")
+                    if known_or_other:
+                        dl_top1 = top if (top is not None and isinstance(top, dict)) else None
+                        if dl_top1 is None and mapped:
+                            dl_top1 = mapped[0]
+                        dl_top1_cid = str((dl_top1 or {}).get("condition_id") or "")
+                        dl_top1_conf = float((dl_top1 or {}).get("confidence") or 0.0)
+                        dl_top_crop = dl_top1_cid.split(":", 1)[0].strip().lower() if ":" in dl_top1_cid else ""
+                        dl_top_part = _part_for_condition(dl_top1_cid, det.part) if dl_top1_cid else det.part
+                        differs = (dl_top_crop != clip_crop) or (str(dl_top_part or "").lower() != str(clip_part or "").lower())
+                        low_conf = dl_top1_conf < 0.45
+                        if differs and (low_conf or dl_top_crop != clip_crop):
+                            clip_conflict_note = (
+                                f"CLIP crop={clip_crop} (conf={clip_crop_conf:.3f}) vs DL top1 {dl_top1_cid or 'none'} (p={dl_top1_conf:.3f}): kept CLIP crop/part."
+                            )
+                            det.crop = clip_crop
+                            det.crop_conf = clip_crop_conf
+                            if clip_part:
+                                det.part = clip_part
+                                det.part_conf = clip_part_conf
+                            det.model_version = f"{det.model_version}+clip-reconciled"
+                            # Bug B fix: keep stage2 consistent with reconciled crop (no cross-crop label).
+                            if 'diag' in locals() and diag is not None:
+                                if clip_crop == "other":
+                                    diag.condition_id = "other:non_target_tree"
+                                    diag.condition_name = "Non-target plant / uncertain tree"
+                                    diag.confidence = float(clip_crop_conf)
+                                    diag.severity = "not_target"
+                                    diag.affected_area_pct = 0.0
+                                    diag.yellowing_pct = 0.0
+                                    diag.lesion_pct = 0.0
+                                    diag.alternatives = []
+                                    diag.top_candidates = list((mapped or [])[:3])
+                                    diag.model_mode = "clip-reconciled-non-target"
+                                    model_mode = "clip-reconciled-non-target"
+                                    model_notice = f"CLIP/DL crop conflict: kept CLIP crop 'other' (conf={clip_crop_conf:.3f}); DL top1 was {dl_top1_cid} (p={dl_top1_conf:.3f}). Returned non-target (no cross-crop label)."
+                                else:
+                                    # Supported crop conflict: return honest unknown for CLIP crop; preserve evidence.
+                                    preserved_alts = [{"condition_id": str((m or {}).get("condition_id")), "condition_name": str((m or {}).get("condition_name")), "conf": float((m or {}).get("confidence") or 0.0)} for m in (mapped or [])[1:4] if isinstance(m, dict)]
+                                    preserved_top = list((mapped or [])[:3])
+                                    diag.condition_id = f"{clip_crop}:unknown"
+                                    diag.condition_name = "Unknown / needs review (CLIP/DL crop conflict)"
+                                    diag.confidence = 0.0
+                                    diag.severity = "unknown"
+                                    diag.affected_area_pct = 0.0
+                                    diag.yellowing_pct = 0.0
+                                    diag.lesion_pct = 0.0
+                                    diag.alternatives = preserved_alts
+                                    diag.top_candidates = preserved_top
+                                    diag.model_mode = "clip-reconciled-unknown"
+                                    diag.visual_evidence = list(getattr(diag, "visual_evidence", []) or []) + [clip_conflict_note]
+                                    model_mode = "clip-reconciled-unknown"
+                                    model_notice = f"CLIP/DL crop conflict: kept CLIP crop '{clip_crop}' but DL top1 was {dl_top1_cid} (p={dl_top1_conf:.3f}). Returning honest unknown for '{clip_crop}' (no cross-crop label)."
         except Exception as e:
             diag = diagnose_from_candidates(candidates, image_path, box=det.box)
-            model_mode = "heuristic-fallback-untrained"
-            model_notice = f"WARNING: DL inference failed ({e}); using untrained heuristic fallback (NOT reliable)."
+            model_mode = "heuristic-fallback-error"
+            model_notice = f"WARNING: DL inference failed ({e}); using heuristic fallback (NOT reliable)."
     else:
         diag = diagnose_from_candidates(candidates, image_path, box=det.box)
         # force honest mode when untrained
@@ -746,6 +908,8 @@ def detect(image: UploadFile = File(...), crop_hint: Optional[str] = Form(None),
         warning = "Non-target plant/tree detected. No disease diagnosis/treatment."
     elif diag.model_mode == "trained-dl":
         warning = None
+    elif cls_model.available():
+        warning = "Heuristic fallback used (DL weights are loaded but this result used a fallback/guard path); verify with KVK."
     else:
         warning = "UNTRAINED_FALLBACK: predictions are not reliable until real DL weights are trained and loaded."
     if clip_conflict_note:
@@ -870,7 +1034,15 @@ def apply_context(diagnosis_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
                 except Exception: pass
     treatment = _treatment_for_condition((row or {}).get("condition_id", ""), crop=(row or {}).get("crop_pred"))
     mode = (row or {}).get("model_mode") or "heuristic-fallback-untrained"
-    notice = "Context re-ranked candidates using trained DL priors." if mode == "trained-dl" else "Context re-ranked candidates. WARNING: untrained heuristic fallback (no real DL weights); NOT reliable."
+    if mode == "trained-dl":
+        notice = "Context re-ranked candidates using trained DL priors."
+        warning = None
+    elif cls_model.available():
+        notice = "Context re-ranked candidates. Result is not a confirmed trained-dl diagnosis (fallback/guard path used); verify with KVK."
+        warning = "Heuristic/guard fallback used (DL weights loaded) but result is not a confirmed trained-dl diagnosis; verify with KVK."
+    else:
+        notice = "Context re-ranked candidates. WARNING: untrained heuristic fallback (no real DL weights); NOT reliable."
+        warning = "UNTRAINED_FALLBACK: predictions are not reliable until real DL weights are trained and loaded."
     return {
         "diagnosis_id": diagnosis_id,
         "updated": True,
@@ -879,7 +1051,7 @@ def apply_context(diagnosis_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         "treatment": treatment,
         "model_mode": mode,
         "model_notice": notice,
-        "warning": None if mode == "trained-dl" else "UNTRAINED_FALLBACK: predictions are not reliable until real DL weights are trained and loaded.",
+        "warning": warning,
         "fused": fused_out[:3],
     }
 
@@ -900,7 +1072,15 @@ def get_diagnosis(diagnosis_id: str) -> Dict[str, Any]:
             except Exception: pass
     treatment = _treatment_for_condition(row.get("condition_id") or "", crop=row.get("crop_pred"))
     mode = row.get("model_mode") or "heuristic-fallback-untrained"
-    notice = "Trained DL classifier result." if mode == "trained-dl" else "WARNING: untrained heuristic fallback (no real DL weights). NOT reliable."
+    if mode == "trained-dl":
+        notice = "Trained DL classifier result."
+        warning = None
+    elif cls_model.available():
+        notice = "Result is not a confirmed trained-dl diagnosis (fallback/guard path used); verify with KVK."
+        warning = "Heuristic/guard fallback used (DL weights loaded) but result is not a confirmed trained-dl diagnosis; verify with KVK."
+    else:
+        notice = "WARNING: untrained heuristic fallback (no real DL weights). NOT reliable."
+        warning = "UNTRAINED_FALLBACK: predictions are not reliable until real DL weights are trained and loaded."
     return {
         "diagnosis": row,
         "scan": scan,
@@ -908,7 +1088,7 @@ def get_diagnosis(diagnosis_id: str) -> Dict[str, Any]:
         "top_candidates": row.get("top_candidates") or [],
         "model_mode": mode,
         "model_notice": notice,
-        "warning": None if mode == "trained-dl" else "UNTRAINED_FALLBACK: predictions are not reliable until real DL weights are trained and loaded.",
+        "warning": warning,
     }
 
 

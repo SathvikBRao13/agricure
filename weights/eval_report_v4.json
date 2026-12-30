@@ -1,0 +1,715 @@
+{
+  "version": "v4",
+  "arch": "mobilenet_v3_large",
+  "num_classes": 31,
+  "class_names": [
+    "arecanut:bud_borer",
+    "arecanut:healthy_foot",
+    "arecanut:healthy_leaf",
+    "arecanut:healthy_nut",
+    "arecanut:healthy_trunk",
+    "arecanut:mahali",
+    "arecanut:stem_bleeding",
+    "arecanut:stem_cracking",
+    "arecanut:yellow_leaf_disease",
+    "banana:bract_mosaic",
+    "banana:healthy",
+    "banana:insect_pest",
+    "banana:moko_wilt",
+    "banana:panama_wilt",
+    "banana:sigatoka",
+    "banana:yellow_sigatoka",
+    "black_pepper:healthy",
+    "black_pepper:leaf_blight",
+    "black_pepper:pollu_disease",
+    "black_pepper:quick_wilt",
+    "black_pepper:slow_decline",
+    "black_pepper:yellow_mottle_virus",
+    "coconut:bud_root_dropping",
+    "coconut:bud_rot",
+    "coconut:caterpillar_pest",
+    "coconut:healthy_leaf",
+    "coconut:leaf_blight",
+    "coconut:leaf_rot",
+    "coconut:stem_bleeding",
+    "coconut:wclwd_flaccidity",
+    "coconut:wclwd_yellowing"
+  ],
+  "dups_removed": 332,
+  "train_count": 6702,
+  "val_count": 1148,
+  "test_count": 1152,
+  "label_smoothing": 0.02,
+  "best_epoch": 12,
+  "best_val_acc_macroF1_select": 0.997387,
+  "best_val_macro_f1_select": 0.987566,
+  "val_loss_weighted_ce": 0.27876,
+  "test_loss_weighted_ce": 0.294749,
+  "calibration": {
+    "temperature": 0.610263,
+    "val_nll_before": 0.049537,
+    "val_nll_after": 0.015108
+  },
+  "metrics": {
+    "val_uncalibrated_T1": {
+      "top1_acc": 0.997387,
+      "macro_f1": 0.987566,
+      "nll": 0.049537,
+      "brier_multiclass": 0.007638,
+      "ece_15bins": 0.037556,
+      "n": 1148,
+      "ece_bins": [
+        {
+          "bin": 0,
+          "lo": 0.0,
+          "hi": 0.0667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 1,
+          "lo": 0.0667,
+          "hi": 0.1333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 2,
+          "lo": 0.1333,
+          "hi": 0.2,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 3,
+          "lo": 0.2,
+          "hi": 0.2667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 4,
+          "lo": 0.2667,
+          "hi": 0.3333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 5,
+          "lo": 0.3333,
+          "hi": 0.4,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 6,
+          "lo": 0.4,
+          "hi": 0.4667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 7,
+          "lo": 0.4667,
+          "hi": 0.5333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 8,
+          "lo": 0.5333,
+          "hi": 0.6,
+          "count": 2,
+          "acc": 0.5,
+          "conf": 0.567033
+        },
+        {
+          "bin": 9,
+          "lo": 0.6,
+          "hi": 0.6667,
+          "count": 3,
+          "acc": 1.0,
+          "conf": 0.626468
+        },
+        {
+          "bin": 10,
+          "lo": 0.6667,
+          "hi": 0.7333,
+          "count": 2,
+          "acc": 1.0,
+          "conf": 0.695872
+        },
+        {
+          "bin": 11,
+          "lo": 0.7333,
+          "hi": 0.8,
+          "count": 2,
+          "acc": 1.0,
+          "conf": 0.766645
+        },
+        {
+          "bin": 12,
+          "lo": 0.8,
+          "hi": 0.8667,
+          "count": 19,
+          "acc": 1.0,
+          "conf": 0.838774
+        },
+        {
+          "bin": 13,
+          "lo": 0.8667,
+          "hi": 0.9333,
+          "count": 144,
+          "acc": 0.986111,
+          "conf": 0.913593
+        },
+        {
+          "bin": 14,
+          "lo": 0.9333,
+          "hi": 1.0,
+          "count": 976,
+          "acc": 1.0,
+          "conf": 0.97205
+        }
+      ]
+    },
+    "val_calibrated": {
+      "top1_acc": 0.997387,
+      "macro_f1": 0.987566,
+      "nll": 0.015108,
+      "brier_multiclass": 0.005211,
+      "ece_15bins": 0.001481,
+      "n": 1148,
+      "ece_bins": [
+        {
+          "bin": 0,
+          "lo": 0.0,
+          "hi": 0.0667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 1,
+          "lo": 0.0667,
+          "hi": 0.1333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 2,
+          "lo": 0.1333,
+          "hi": 0.2,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 3,
+          "lo": 0.2,
+          "hi": 0.2667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 4,
+          "lo": 0.2667,
+          "hi": 0.3333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 5,
+          "lo": 0.3333,
+          "hi": 0.4,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 6,
+          "lo": 0.4,
+          "hi": 0.4667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 7,
+          "lo": 0.4667,
+          "hi": 0.5333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 8,
+          "lo": 0.5333,
+          "hi": 0.6,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 9,
+          "lo": 0.6,
+          "hi": 0.6667,
+          "count": 1,
+          "acc": 1.0,
+          "conf": 0.630961
+        },
+        {
+          "bin": 10,
+          "lo": 0.6667,
+          "hi": 0.7333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 11,
+          "lo": 0.7333,
+          "hi": 0.8,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 12,
+          "lo": 0.8,
+          "hi": 0.8667,
+          "count": 2,
+          "acc": 1.0,
+          "conf": 0.844063
+        },
+        {
+          "bin": 13,
+          "lo": 0.8667,
+          "hi": 0.9333,
+          "count": 5,
+          "acc": 0.8,
+          "conf": 0.905727
+        },
+        {
+          "bin": 14,
+          "lo": 0.9333,
+          "hi": 1.0,
+          "count": 1140,
+          "acc": 0.998246,
+          "conf": 0.998676
+        }
+      ]
+    },
+    "test_uncalibrated_T1": {
+      "top1_acc": 0.996528,
+      "macro_f1": 0.964948,
+      "nll": 0.053353,
+      "brier_multiclass": 0.008037,
+      "ece_15bins": 0.03734,
+      "n": 1152,
+      "ece_bins": [
+        {
+          "bin": 0,
+          "lo": 0.0,
+          "hi": 0.0667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 1,
+          "lo": 0.0667,
+          "hi": 0.1333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 2,
+          "lo": 0.1333,
+          "hi": 0.2,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 3,
+          "lo": 0.2,
+          "hi": 0.2667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 4,
+          "lo": 0.2667,
+          "hi": 0.3333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 5,
+          "lo": 0.3333,
+          "hi": 0.4,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 6,
+          "lo": 0.4,
+          "hi": 0.4667,
+          "count": 1,
+          "acc": 0.0,
+          "conf": 0.452851
+        },
+        {
+          "bin": 7,
+          "lo": 0.4667,
+          "hi": 0.5333,
+          "count": 2,
+          "acc": 0.5,
+          "conf": 0.497326
+        },
+        {
+          "bin": 8,
+          "lo": 0.5333,
+          "hi": 0.6,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 9,
+          "lo": 0.6,
+          "hi": 0.6667,
+          "count": 1,
+          "acc": 1.0,
+          "conf": 0.60889
+        },
+        {
+          "bin": 10,
+          "lo": 0.6667,
+          "hi": 0.7333,
+          "count": 2,
+          "acc": 0.5,
+          "conf": 0.682571
+        },
+        {
+          "bin": 11,
+          "lo": 0.7333,
+          "hi": 0.8,
+          "count": 3,
+          "acc": 1.0,
+          "conf": 0.760919
+        },
+        {
+          "bin": 12,
+          "lo": 0.8,
+          "hi": 0.8667,
+          "count": 13,
+          "acc": 1.0,
+          "conf": 0.843221
+        },
+        {
+          "bin": 13,
+          "lo": 0.8667,
+          "hi": 0.9333,
+          "count": 137,
+          "acc": 1.0,
+          "conf": 0.911935
+        },
+        {
+          "bin": 14,
+          "lo": 0.9333,
+          "hi": 1.0,
+          "count": 993,
+          "acc": 0.998993,
+          "conf": 0.971821
+        }
+      ]
+    },
+    "test_calibrated": {
+      "top1_acc": 0.996528,
+      "macro_f1": 0.964948,
+      "nll": 0.022075,
+      "brier_multiclass": 0.006375,
+      "ece_15bins": 0.002358,
+      "n": 1152,
+      "ece_bins": [
+        {
+          "bin": 0,
+          "lo": 0.0,
+          "hi": 0.0667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 1,
+          "lo": 0.0667,
+          "hi": 0.1333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 2,
+          "lo": 0.1333,
+          "hi": 0.2,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 3,
+          "lo": 0.2,
+          "hi": 0.2667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 4,
+          "lo": 0.2667,
+          "hi": 0.3333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 5,
+          "lo": 0.3333,
+          "hi": 0.4,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 6,
+          "lo": 0.4,
+          "hi": 0.4667,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 7,
+          "lo": 0.4667,
+          "hi": 0.5333,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 8,
+          "lo": 0.5333,
+          "hi": 0.6,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 9,
+          "lo": 0.6,
+          "hi": 0.6667,
+          "count": 1,
+          "acc": 1.0,
+          "conf": 0.610973
+        },
+        {
+          "bin": 10,
+          "lo": 0.6667,
+          "hi": 0.7333,
+          "count": 1,
+          "acc": 0.0,
+          "conf": 0.694602
+        },
+        {
+          "bin": 11,
+          "lo": 0.7333,
+          "hi": 0.8,
+          "count": 0,
+          "acc": null,
+          "conf": null
+        },
+        {
+          "bin": 12,
+          "lo": 0.8,
+          "hi": 0.8667,
+          "count": 1,
+          "acc": 0.0,
+          "conf": 0.8132
+        },
+        {
+          "bin": 13,
+          "lo": 0.8667,
+          "hi": 0.9333,
+          "count": 3,
+          "acc": 1.0,
+          "conf": 0.902353
+        },
+        {
+          "bin": 14,
+          "lo": 0.9333,
+          "hi": 1.0,
+          "count": 1146,
+          "acc": 0.998255,
+          "conf": 0.998715
+        }
+      ]
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "phase": "frozen",
+      "train_acc": 0.743957,
+      "train_loss": 1.163594,
+      "val_acc": 0.932056,
+      "val_macro_f1": 0.925375,
+      "val_loss": 0.51664,
+      "lr": 0.00088467,
+      "elapsed_s": 164.4
+    },
+    {
+      "epoch": 2,
+      "phase": "frozen",
+      "train_acc": 0.887198,
+      "train_loss": 0.647887,
+      "val_acc": 0.94338,
+      "val_macro_f1": 0.916732,
+      "val_loss": 0.496121,
+      "lr": 0.00083971,
+      "elapsed_s": 323.1
+    },
+    {
+      "epoch": 3,
+      "phase": "unfrozen",
+      "train_acc": 0.934646,
+      "train_loss": 0.514675,
+      "val_acc": 0.973868,
+      "val_macro_f1": 0.944335,
+      "val_loss": 0.411429,
+      "lr": 0.00029266,
+      "elapsed_s": 491.0
+    },
+    {
+      "epoch": 4,
+      "phase": "unfrozen",
+      "train_acc": 0.963593,
+      "train_loss": 0.419882,
+      "val_acc": 0.990418,
+      "val_macro_f1": 0.978167,
+      "val_loss": 0.35292,
+      "lr": 0.00027135,
+      "elapsed_s": 657.5
+    },
+    {
+      "epoch": 5,
+      "phase": "unfrozen",
+      "train_acc": 0.976276,
+      "train_loss": 0.367081,
+      "val_acc": 0.990418,
+      "val_macro_f1": 0.976653,
+      "val_loss": 0.325697,
+      "lr": 0.00023817,
+      "elapsed_s": 822.1
+    },
+    {
+      "epoch": 6,
+      "phase": "unfrozen",
+      "train_acc": 0.980454,
+      "train_loss": 0.346724,
+      "val_acc": 0.993902,
+      "val_macro_f1": 0.980658,
+      "val_loss": 0.297327,
+      "lr": 0.00019635,
+      "elapsed_s": 987.8
+    },
+    {
+      "epoch": 7,
+      "phase": "unfrozen",
+      "train_acc": 0.986571,
+      "train_loss": 0.32384,
+      "val_acc": 0.997387,
+      "val_macro_f1": 0.987566,
+      "val_loss": 0.288443,
+      "lr": 0.00015,
+      "elapsed_s": 1153.9
+    },
+    {
+      "epoch": 8,
+      "phase": "unfrozen",
+      "train_acc": 0.990898,
+      "train_loss": 0.308855,
+      "val_acc": 0.997387,
+      "val_macro_f1": 0.987566,
+      "val_loss": 0.282831,
+      "lr": 0.00010365,
+      "elapsed_s": 1319.0
+    },
+    {
+      "epoch": 9,
+      "phase": "unfrozen",
+      "train_acc": 0.990152,
+      "train_loss": 0.307297,
+      "val_acc": 0.997387,
+      "val_macro_f1": 0.987566,
+      "val_loss": 0.280358,
+      "lr": 6.183e-05,
+      "elapsed_s": 1484.1
+    },
+    {
+      "epoch": 10,
+      "phase": "unfrozen",
+      "train_acc": 0.994628,
+      "train_loss": 0.29621,
+      "val_acc": 0.997387,
+      "val_macro_f1": 0.987566,
+      "val_loss": 0.280153,
+      "lr": 2.865e-05,
+      "elapsed_s": 1649.4
+    },
+    {
+      "epoch": 11,
+      "phase": "unfrozen",
+      "train_acc": 0.994927,
+      "train_loss": 0.292615,
+      "val_acc": 0.997387,
+      "val_macro_f1": 0.987566,
+      "val_loss": 0.279598,
+      "lr": 7.34e-06,
+      "elapsed_s": 1814.8
+    },
+    {
+      "epoch": 12,
+      "phase": "unfrozen",
+      "train_acc": 0.995971,
+      "train_loss": 0.291536,
+      "val_acc": 0.997387,
+      "val_macro_f1": 0.987566,
+      "val_loss": 0.27876,
+      "lr": 0.0,
+      "elapsed_s": 1981.5
+    }
+  ],
+  "notes": [
+    "Best checkpoint selected by val macro_f1 (same as v3).",
+    "Temperature fitted on VAL logits only; test used only for final reporting.",
+    "val/test loss is weighted CE (label_smoothing applied) and can remain high while accuracy is high.",
+    "Use calibrated metrics/confidence (temperature) for field decisions; still show verification_needed in app."
+  ]
+}

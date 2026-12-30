@@ -2,7 +2,7 @@
 
 Loads a trained torchvision checkpoint produced by ml/train_classifier.py.
 - Uses AGRI_CLS_WEIGHTS env var if set
-- Else prefers <repo>/weights/agri_cls_v2.pt, falls back to <repo>/weights/agri_cls.pt
+- Else prefers v4 > v3 > v2 > v1 under <repo>/weights/
 - Runs on CUDA if available, else CPU
 - Returns top-k probabilities mapped to condition IDs (crop:condition)
 - Graceful when weights are missing: available() -> False
@@ -30,10 +30,11 @@ except Exception:  # pragma: no cover
 
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_WEIGHTS_V4 = ROOT / "weights" / "agri_cls_v4.pt"
 DEFAULT_WEIGHTS_V3 = ROOT / "weights" / "agri_cls_v3.pt"
 DEFAULT_WEIGHTS_V2 = ROOT / "weights" / "agri_cls_v2.pt"
 DEFAULT_WEIGHTS_V1 = ROOT / "weights" / "agri_cls.pt"
-DEFAULT_WEIGHTS = DEFAULT_WEIGHTS_V3  # backward-compat name; actual default is resolved in __init__
+DEFAULT_WEIGHTS = DEFAULT_WEIGHTS_V4  # backward-compat name; actual default is resolved in __init__
 
 
 def _normalize_class_name(name: str) -> str:
@@ -66,6 +67,8 @@ class DLClassifier:
             resolved = Path(weights_path)
         elif env:
             resolved = Path(env)
+        elif DEFAULT_WEIGHTS_V4.exists():
+            resolved = DEFAULT_WEIGHTS_V4
         elif DEFAULT_WEIGHTS_V3.exists():
             resolved = DEFAULT_WEIGHTS_V3
         elif DEFAULT_WEIGHTS_V2.exists():
@@ -73,13 +76,15 @@ class DLClassifier:
         elif DEFAULT_WEIGHTS_V1.exists():
             resolved = DEFAULT_WEIGHTS_V1
         else:
-            resolved = DEFAULT_WEIGHTS_V2
+            resolved = DEFAULT_WEIGHTS_V4
         self.weights_path = resolved
         self.device = None
         self.model = None
         self.class_names: List[str] = []
         self.arch: Optional[str] = None
         self.img_size: int = 224
+        self.temperature: float = 1.0
+        self.calibrated: bool = False
         self.error: Optional[str] = None
         self._loaded = False
         self._load()
@@ -96,9 +101,11 @@ class DLClassifier:
     def _load(self) -> None:
         if torch is None or models is None or Image is None:
             self.error = "torch/torchvision/PIL not available"
+            print(f"[AGRI_CLS_UNAVAILABLE] {self.error} (attempted={self.weights_path})", flush=True)
             return
         if not self.weights_path.exists():
             self.error = f"weights not found: {self.weights_path}"
+            print(f"[AGRI_CLS_UNAVAILABLE] {self.error}", flush=True)
             return
         try:
             ckpt = torch.load(str(self.weights_path), map_location="cpu")
@@ -113,18 +120,35 @@ class DLClassifier:
             model.eval()
             device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
             model.to(device)
+            # Optional post-hoc temperature scaling (v4+). Backward compatible: default 1.0.
+            temp_raw = ckpt.get("temperature", 1.0)
+            try:
+                temp = float(temp_raw)
+            except Exception:
+                temp = 1.0
+            if not (temp > 0.0) or temp != temp:  # invalid, non-positive, or NaN
+                temp = 1.0
             self.model = model
             self.device = device
             self.class_names = class_names
             self.arch = arch
             self.img_size = int(ckpt.get("img_size") or 224)
+            self.temperature = temp
+            self.calibrated = bool("temperature" in ckpt and temp > 0.0)
             self._loaded = True
             self.error = None
+            print(
+                f"[AGRI_CLS_LOADED] weights={self.weights_path.name} path={self.weights_path} "
+                f"arch={self.arch} classes={len(self.class_names)} img_size={self.img_size} "
+                f"temperature={self.temperature:.4f} calibrated={self.calibrated} device={self.device}",
+                flush=True,
+            )
         except Exception as e:
             self.model = None
             self.class_names = []
             self._loaded = False
             self.error = f"failed to load weights: {e}"
+            print(f"[AGRI_CLS_UNAVAILABLE] {self.error} (attempted={self.weights_path})", flush=True)
 
     def _transform(self):
         return transforms.Compose([
@@ -144,7 +168,8 @@ class DLClassifier:
         x = self._transform()(img).unsqueeze(0).to(self.device)
         with torch.inference_mode():
             logits = self.model(x)
-            probs = torch.softmax(logits, dim=1)[0]
+            temp = float(self.temperature) if float(self.temperature) > 0.0 else 1.0
+            probs = torch.softmax(logits / temp, dim=1)[0]
             k = max(1, min(int(top_k), probs.numel()))
             vals, idxs = torch.topk(probs, k=k)
         preds: List[Dict[str, Any]] = []
@@ -182,6 +207,8 @@ class DLClassifier:
             "arch": self.arch,
             "device": str(self.device),
             "weights_path": str(self.weights_path),
+            "temperature": float(self.temperature),
+            "calibrated": bool(self.calibrated),
             "top_predictions": preds,
             "top_for_crop_hint": filtered[:top_k],
             "selected": top,

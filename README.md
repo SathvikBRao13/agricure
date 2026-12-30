@@ -18,9 +18,9 @@
 |---|---|---|
 | **FastAPI backend + SQLite (WAL)** | Working MVP | `/health`, `/detect`, `/diagnosis`, `/treatment`, `/followup/compare`, `/trees`, `/casecard` |
 | **Flutter Android app (`EN / KN / ML`)** | Early Prototype | Adjustable 3×3 focus grid, live camera/gallery upload, low-confidence warnings |
-| **Local DL model (`MobileNetV3-Large v3`)** | Prototype | `99.91%` on Kaggle held-out test set; **real-world phone domain shift still being improved** |
-| **Zero-Shot CLIP + Few-Shot matcher** | Prototype | Rejects non-plants (screenshots/documents) & assists crop/part detection |
-| **Hybrid Gemini Vision (`gemini-2.5-flash`)** | Wired (Optional) | Requires your own `GEMINI_API_KEY` from Google AI Studio |
+| **Local DL model (`MobileNetV3-Large v4`)** | Prototype | Calibrated (`T=0.6103`, Colab T4): `99.74%` val / `99.65%` test acc, **Test ECE `0.0373 → 0.0024` (−93.7%)** across 31 classes *(add `kerala_tree_leaves/` for 32-class OOD rerun)* |
+| **Zero-Shot CLIP + Few-Shot matcher** | Prototype | Softened plant gate (`0.25`) + bark/dry-nut prompts; rejects non-plants (screenshots/documents) & assists crop/part detection |
+| **Hybrid Gemini Vision (`gemini-3.5-flash-lite`)** | Wired (Optional) | Requires your own `GEMINI_API_KEY` from Google AI Studio |
 | **Verified ICAR/CPCRI treatment DB** | Partial / Needs Review | 52 records structured; entries marked `verification_needed: true` require official label/KVK review |
 | **Field pilot & before/after cure dataset** | Not Started | Real farm images & recovery pairs still to be collected |
 | **Auth (Phone OTP / Google) & Cloud sync** | Planned | Currently anonymous local MVP |

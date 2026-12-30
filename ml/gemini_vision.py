@@ -32,7 +32,7 @@ except Exception:  # pragma: no cover
     types = None  # type: ignore
     Image = None  # type: ignore
 
-DEFAULT_MODEL = os.environ.get("AGRI_GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.environ.get("AGRI_GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 
 def _redact_secrets(text: str) -> str:

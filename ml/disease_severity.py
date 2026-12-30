@@ -105,41 +105,58 @@ def check_is_plant(image_path: str, box: Optional[List[int]] = None) -> Dict[str
     hch = hsv[:, :, 0]
 
     # Organic plant pixels: green/yellow-green/yellow/olive/earthy-brown (handles shade/indoor camera)
-    sat_ok = s >= 22
-    green = ((hch >= 25) & (hch <= 98) & sat_ok & (v >= 18) & (v <= 255))
-    yellow_olive = ((hch >= 15) & (hch < 35) & sat_ok & (v >= 20) & (v <= 255))
-    earthy_brown = (((hch >= 0) & (hch < 25)) | (hch >= 165)) & (s >= 22) & (v >= 15) & (v <= 230)
+    sat_ok = s >= 20
+    green = ((hch >= 25) & (hch <= 98) & sat_ok & (v >= 15) & (v <= 255))
+    yellow_olive = ((hch >= 12) & (hch < 35) & sat_ok & (v >= 15) & (v <= 255))
+    # Brown bark/nut/stem/soil-on-root: include low-sat warm browns common in phone photos.
+    earthy_brown = (((hch >= 0) & (hch < 28)) | (hch >= 150)) & (s >= 14) & (v >= 10) & (v <= 235)
     # some dark-green plant tissue
-    dark_green = ((hch >= 25) & (hch <= 98) & (s >= 14) & (s < 22) & (v >= 18) & (v <= 170))
+    dark_green = ((hch >= 25) & (hch <= 100) & (s >= 10) & (s < 22) & (v >= 12) & (v <= 185))
     plant_mask = green | yellow_olive | earthy_brown | dark_green
     plant_color_ratio = float(np.count_nonzero(plant_mask)) / total
 
-    # Neutral background: low-saturation white/grey/black (screenshots, paper, walls, text bg)
-    neutral = (s < 25)
-    neutral_bg_ratio = float(np.count_nonzero(neutral)) / total
+    # Neutral background: light low-saturation white/grey (screenshots, paper, walls, text bg).
+    # Dark low-sat pixels are ambiguous (dark bark/shadows) and are NOT counted as neutral bg.
+    # Very dark pixels (V < 35) are never counted as neutral background.
+    neutral_bg = (s < 28) & (v >= 45)
+    neutral_bg_ratio = float(np.count_nonzero(neutral_bg)) / total
+    dark_ambiguous_ratio = float(np.count_nonzero((s < 28) & (v < 45))) / total
 
-    # Extra guard: require minimal plant-like hue presence.
-    plant_hue_presence = float(np.count_nonzero((hch >= 10) & (hch <= 105) & (s >= 20))) / total
+    # Plant-like hue presence includes greens/yellows AND brown/earthy hues.
+    plant_hue_presence = float(np.count_nonzero((((hch >= 8) & (hch <= 110)) | (hch >= 150) | (hch <= 28)) & (s >= 14) & (v >= 10))) / total
 
     is_plant = True
     reason = "Plant-like colors detected."
-    # Reject screenshots/documents/plain walls where neutral white/grey dominates AND plant evidence is weak.
-    if neutral_bg_ratio > 0.72 and plant_color_ratio < 0.18 and plant_hue_presence < 0.12:
+    # Reject screenshots/documents/plain walls where light neutral background dominates AND plant evidence is weak.
+    if neutral_bg_ratio > 0.85 and plant_color_ratio < 0.08 and plant_hue_presence < 0.10:
         is_plant = False
-        reason = f"Mostly neutral/white/grey background (neutral_bg_ratio={neutral_bg_ratio:.3f} > 0.72); likely screenshot/document/object."
-    # Also reject when both plant colors and hue presence are very low and neutral bg is high.
-    elif plant_color_ratio < 0.05 and neutral_bg_ratio > 0.45:
+        reason = (
+            f"Mostly neutral/white/grey background (neutral_bg_ratio={neutral_bg_ratio:.3f} > 0.85, "
+            f"plant_color_ratio={plant_color_ratio:.3f} < 0.08, plant_hue_presence={plant_hue_presence:.3f} < 0.10); likely screenshot/document/object."
+        )
+    # Reject when both plant colors and hue presence are very low with dominant light-neutral background.
+    elif plant_color_ratio < 0.04 and plant_hue_presence < 0.06 and neutral_bg_ratio > 0.85:
         is_plant = False
-        reason = f"No plant foliage/fruit/bark detected (plant_color_ratio={plant_color_ratio:.3f}, neutral_bg_ratio={neutral_bg_ratio:.3f})."
+        reason = (
+            f"No plant foliage/fruit/bark detected (plant_color_ratio={plant_color_ratio:.3f} < 0.04, "
+            f"plant_hue_presence={plant_hue_presence:.3f} < 0.06, neutral_bg_ratio={neutral_bg_ratio:.3f} > 0.85, dark_ambiguous_ratio={dark_ambiguous_ratio:.3f})."
+        )
 
     result.update({
         "is_plant": is_plant,
         "plant_color_ratio": round(plant_color_ratio, 4),
         "neutral_bg_ratio": round(neutral_bg_ratio, 4),
+        "dark_ambiguous_ratio": round(dark_ambiguous_ratio, 4),
         "plant_hue_presence": round(plant_hue_presence, 4),
         "reason": reason,
         "model_mode": "heuristic-cv-no-weights",
     })
+    print(
+        f"[PLANT_GATE] gate=hsv is_plant={is_plant} plant_color_ratio={plant_color_ratio:.4f} "
+        f"neutral_bg_ratio={neutral_bg_ratio:.4f} dark_ambiguous_ratio={dark_ambiguous_ratio:.4f} "
+        f"plant_hue_presence={plant_hue_presence:.4f} reason={reason}",
+        flush=True,
+    )
     return result
 
 
